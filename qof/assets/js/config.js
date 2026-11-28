@@ -4,5 +4,5 @@
 window.QOF_CONFIG = {
   SUPABASE_URL: 'https://aqiyilexnmqhawhlayqd.supabase.co',
   SUPABASE_KEY: 'sb_publishable_YQixr2dy730LWcPyJ2dGCQ_GWpUNjxj',
-  RPC_NAME: 'get_qof_payload'
+  RPC_NAME: 'get_qof_form'
 };

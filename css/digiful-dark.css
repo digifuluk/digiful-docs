@@ -44,6 +44,21 @@ strong{color:var(--ink)}
 .loading{color:var(--muted);padding:28px;text-align:center}
 code{font-family:"Courier New",monospace;font-size:.92em;background:var(--panel2);padding:1px 5px;border-radius:4px}
 
+/* chips (small coloured cards), shared by /reports and /qof: credits = violet, bonus = amber, service id = slate, month = teal, plan = rose */
+:root{
+  --cr-bg:#2a1d4d;--cr-ink:#d6c2ff;--cr-bd:#6e4fc4;
+  --bn-bg:var(--amber-bg);--bn-ink:var(--amber-ink);--bn-bd:#5b4a14;
+  --sid-bg:#1c2733;--sid-ink:#b9c7d6;--sid-bd:#44566a;
+  --mo-bg:#0d3036;--mo-ink:#7fe3ea;--mo-bd:#1f7a84;
+  --pl-bg:#3a1627;--pl-ink:#ffc2d9;--pl-bd:#a8386a;
+}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;line-height:1.4;padding:3px 10px;border-radius:20px;border:1px solid;white-space:nowrap}
+.chip.cr{background:var(--cr-bg);color:var(--cr-ink);border-color:var(--cr-bd)}
+.chip.bn{background:var(--bn-bg);color:var(--bn-ink);border-color:var(--bn-bd)}
+.chip.sid{background:var(--sid-bg);color:var(--sid-ink);border-color:var(--sid-bd)}
+.chip.mo{background:var(--mo-bg);color:var(--mo-ink);border-color:var(--mo-bd)}
+.chip.pl{background:var(--pl-bg);color:var(--pl-ink);border-color:var(--pl-bd);align-self:center;white-space:normal}
+
 /* responsive */
 @media(max-width:640px){
   body{font-size:15px}
@@ -58,6 +73,7 @@ code{font-family:"Courier New",monospace;font-size:.92em;background:var(--panel2
   body{font-size:11.5px;background:#fff}
   .header::before,.header::after{display:none}
   a{color:inherit;text-decoration:none}
+  :root{--cr-bg:#f1ebff;--cr-ink:#4b2a9a;--cr-bd:#8a63e0;--bn-bd:#d4a72c;--sid-bg:#eef1f4;--sid-ink:#24292f;--sid-bd:#8c959f;--mo-bg:#e0f7f9;--mo-ink:#0a5560;--mo-bd:#2aa3af;--pl-bg:#ffeaf1;--pl-ink:#8a1c4a;--pl-bd:#d6477f}
   .dummy{display:none!important}
   .header .brand img.logo{display:none!important}
   .header .brand span[hidden]{display:inline!important}
