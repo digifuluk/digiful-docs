@@ -52,6 +52,11 @@
       var map = { "Completed": "Completed", "In Progress": "In progress", "Approved": "Approved", "Scheduled": "Scheduled", "On Hold": "On hold" };
       return map[s] || (s ? String(s) : "N/A");
     },
+    /* css modifier for the status chip */
+    statusClass: function (s) {
+      var map = { "Completed": "st-done", "In Progress": "st-prog", "Approved": "st-appr", "Scheduled": "st-sched", "On Hold": "st-hold" };
+      return map[s] || "st-appr";
+    },
 
     /* ---- data access: Supabase RPC, or demo data with ?demo=1 ---- */
     rpc: function (name, body) {
@@ -70,6 +75,14 @@
       var cr = R.creds();
       if (!cr) return Promise.reject(new Error("incomplete-link"));
       return R.rpc("get_live_reports", { p_client_id: cr.c, p_auth_key: cr.k });
+    },
+    /* Orders + reports for the index page (migration 022): every client-visible order, with report_instance_id null when no report exists yet.
+       If the new RPC is not live yet, fall back to the reports-only list so the page keeps working. report.html keeps using loadList(). */
+    loadOrders: function () {
+      if (R.isDemo) return Promise.resolve(window.DemoData.rows.slice());
+      var cr = R.creds();
+      if (!cr) return Promise.reject(new Error("incomplete-link"));
+      return R.rpc("get_orders_and_reports", { p_client_id: cr.c, p_auth_key: cr.k }).catch(function () { return R.loadList(); });
     },
     loadReport: function (id) {
       if (R.isDemo) return Promise.resolve(window.DemoData.report(id));
@@ -128,6 +141,26 @@
       list.forEach(function (b) { wrap.appendChild(R.bonusCard(b)); });
       return wrap;
     },
+
+    /* ---- chips: small coloured cards (credits, service-specific bonus, service id, month). Text only, built with DOM calls. ---- */
+    chip: function (cls, text) { return R.el("span", "chip " + cls, text); },
+    /* "🪙 50 credits"; null when the number is missing (older RPC without the credits column, or no value) */
+    creditsChip: function (n) {
+      if (n === null || n === undefined || n === "" || !isFinite(Number(n))) return null;
+      return R.chip("cr", "🪙 " + Number(n) + (Number(n) === 1 ? " credit" : " credits"));
+    },
+    /* service-specific gift credits for ONE order -> [chip, optional note]; empty list when none applies */
+    bonusChipNodes: function (bonuses) {
+      var out = [];
+      (bonuses || []).forEach(function (b) {
+        if (b.type !== "SERVICE_SPECIFIC" || !(Number(b.credits) > 0)) return;
+        out.push(R.chip("bn", "🎁 +" + Number(b.credits) + " bonus credits"));
+        if (Number(b.covers_orders) > 1) out.push(R.el("span", "bnote", "One bonus covering " + Number(b.covers_orders) + " orders"));
+      });
+      return out;
+    },
+    /* lets a long title wrap after a slash (e.g. "Enhancement/Adaptation") instead of overflowing its box */
+    wrapSlashes: function (s) { return String(s === null || s === undefined ? "" : s).replace(/\//g, "/​"); },
 
     message: function (err) {
       return err && err.message === "incomplete-link"

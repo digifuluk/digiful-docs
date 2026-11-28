@@ -1,56 +1,43 @@
-# ServiceFlow — Frontend
+# Digiful docs
 
-Static HTML frontend for the Digiful ServiceFlow client retainer system.
+Static client pages, served by GitHub Pages at `docs.digiful.io` and embedded in client portals.
+No build step, no external libraries, relative paths only.
 
 ## Structure
 
 ```
-serviceflow/
-├── css/
-│   ├── base.css          # Design tokens (:root variables), reset, typography
-│   ├── components.css    # All reusable UI components (pills, cards, nav, etc.)
-│   ├── layout.css        # Page shell, header, page-wrap, section boxes
-│   └── themes/           # Reserved for future brand/client theme overrides
-├── js/
-│   ├── config.js         # ← THE ONLY FILE TO CHANGE when swapping GAS → Supabase
-│   ├── api.js            # Data connector (QOF fetch + Report fetch)
-│   ├── ui.js             # Shared DOM helpers, month names, pill renderers
-│   ├── qof.js            # QOF form controller
-│   └── report.js         # Monthly/Quarterly report controller
-└── pages/
-    ├── qof.html          # Quarterly Order Form
-    └── report.html       # Work Report (monthly detail + quarter summary)
+css/digiful-dark.css      Shared design tokens and components (used by every page; do not fork)
+images/logo/              Brand logos
+reports/                  Client work reports
+  index.html              Report list, grouped by quarter
+  report.html             One report or quarter summary
+  assets/css, assets/js   config.js, common.js (shared helpers), demo-data.js, md-render.js
+qof/                      Quarter order form (quarter strategies)
+  index.html
+  assets/css, assets/js   config.js, qof.js
 ```
 
-## Modes
+## Data and access
 
-**Dummy mode** (default): set `MODE: 'dummy'` in `js/config.js`.
-Dummy data is injected as `window.SF_DUMMY_QOF` / `window.SF_DUMMY_REPORT`
-in the `<head>` of each page. No network calls made.
+- Data comes from Supabase through read-only database functions called from the browser.
+- Each client page needs its personal link: `?c=<client id>&k=<access key>`.
+- Reports and the quarter form use separate access keys. A quarter form only shows while it is published and open.
+- Treat a link like a password: anyone holding it can read that client's page.
+- **Never commit** client names, client figures, access keys or secret keys. Only the Supabase *publishable* key belongs in `config.js`.
 
-**Live mode**: set `MODE: 'live'`. `api.js` fetches from `BASE_URL`
-(currently GAS; will be Supabase REST endpoint after migration).
+## Try it without client data
 
-## Migration to Supabase
+| Page | Address |
+|------|---------|
+| Quarter form | `qof/index.html?src=local` |
+| Quarter form with service picking | `qof/index.html?src=local&fixture=pick` |
+| Quarter form with picking only | `qof/index.html?src=local&fixture=plain` |
+| Quarter form with nothing open | `qof/index.html?src=local&fixture=closed` |
 
-1. Update `BASE_URL` in `js/config.js` to your Supabase REST endpoint
-2. Update `MODE` to `'live'`
-3. Adjust `SF.fetchQOF()` / `SF.fetchReport()` in `api.js` if response
-   shape differs (add auth header, transform rows, etc.)
-4. Everything else (CSS, HTML, qof.js, report.js) stays unchanged
+Add `&debug=1` to the quarter form to see the structured data behind a selection summary.
 
-## URL Parameters
+## Making changes
 
-| Page   | Param           | Required | Notes                        |
-|--------|-----------------|----------|------------------------------|
-| QOF    | `q_opt_id`      | Yes      | Quarter options set ID       |
-| QOF    | `month_range`   | Yes      | e.g. `4,5,6`                 |
-| QOF    | `auth_key`      | Yes      | Client auth token            |
-| Report | `client_plan_id`| Yes      | Active client plan ID        |
-| Report | `auth_key`      | Yes      | Client auth token            |
-
-## Test URL (QOF, dummy mode)
-Open `pages/qof.html` directly in browser — no URL params needed in dummy mode.
-
-## Test URL (QOF, live mode)
-`pages/qof.html?q_opt_id=1&month_range=4,5,6&auth_key=5674422967504087`
+- When a CSS or JS file changes, update the `?v=` value wherever it is linked, so browsers fetch the new copy.
+- `qof/` uses `css/digiful-dark.css` and `reports/assets/js/common.js`, so upload them together when they change.
+- Keep the `CNAME` file.

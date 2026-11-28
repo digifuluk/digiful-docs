@@ -1,37 +1,7 @@
-/* Digiful client reports - shared styles (dummy v0). Dark, high contrast; light theme for print/PDF. */
-*{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#000; --panel:#0d1117; --panel2:#161b22; --line:#30363d; --line-soft:#21262d;
-  --ink:#f0f6fc; --text:#e6edf3; --muted:#a8b3bf; --muted2:#8b949e;
-  --blue:#1f6feb; --blue-bright:#58a6ff;
-  --blue-bg:#0c2d6b; --blue-bd:#58a6ff;
-  --green-bg:#0f2d1a; --green-ink:#56d364;
-  --amber-bg:#2d2305; --amber-ink:#e3b341;
-  --red-ink:#ff7b72;
-  --th-bg:#21262d; --th-ink:#f0f6fc; --stripe:#0a0e13;
-}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{font-family:Arial,Helvetica,sans-serif;font-size:15px;color:var(--text);background:var(--bg);line-height:1.6}
-a{color:var(--blue-bright)}
-.page{max-width:920px;margin:0 auto;background:var(--bg)}
+/* Digiful client reports - page styles. Colour tokens, base, header, footer, banners and the print theme come from /css/digiful-dark.css (load that first). */
 
-/* header */
-.header{background:var(--panel);padding:40px 44px 28px;position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
-.header::before{content:'';position:absolute;top:-70px;right:-70px;width:280px;height:280px;background:radial-gradient(circle,rgba(88,166,255,.16) 0%,transparent 70%)}
-.header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#58a6ff,#1f6feb,#58a6ff)}
-.brand{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--blue-bright);font-weight:700;margin-bottom:18px}
-.header h1{font-size:27px;color:var(--ink);font-weight:700;line-height:1.25;margin-bottom:8px;max-width:680px;position:relative}
-.subtitle{color:var(--blue-bright);font-size:14px;margin-bottom:22px;position:relative}
-.header-meta{display:flex;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px;position:relative}
-.meta-item{font-size:11.5px;color:var(--muted);padding-right:22px;margin-right:22px;margin-top:8px;border-right:1px solid var(--line)}
-.meta-item:last-child{border-right:none}
-.meta-item span{color:var(--ink);display:block;font-weight:700;margin-top:3px;font-size:13px}
-
-.content{padding:30px 44px 16px}
-.footer{background:var(--panel);border-top:1px solid var(--line);padding:18px 44px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--muted)}
 
 /* dummy banner + data map (review aids, hidden in print) */
-.dummy{background:var(--amber-bg);color:var(--amber-ink);border-bottom:1px solid var(--amber-ink);font-size:12px;padding:8px 16px;text-align:center}
 .datamap{margin:8px 0 28px;border:1px dashed var(--muted2);border-radius:10px;padding:18px 22px;font-size:12.5px;color:var(--muted)}
 .datamap h2{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--ink);margin-bottom:10px}
 .datamap code{font-family:"Courier New",monospace;color:var(--blue-bright);font-size:12px}
@@ -43,6 +13,7 @@ a{color:var(--blue-bright)}
 .navlink{display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none;font-size:13px;font-weight:700;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);min-height:38px}
 .navlink:hover{border-color:var(--blue-bright);color:var(--blue-bright)}
 .navlink.off{opacity:.35;pointer-events:none}
+.navlink[hidden]{display:none}   /* display:inline-flex above would otherwise override the hidden attribute (first/last report in a quarter showed a dead button) */
 .navlink small{display:block;font-weight:400;color:var(--muted);font-size:11px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spacer{flex:1}
 .dl-btn{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;min-height:38px}
@@ -69,9 +40,9 @@ select:focus{outline:2px solid var(--blue-bright);outline-offset:1px}
 
 /* ledger strip */
 .ledger{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 28px}
-.ledger div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.ledger>div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
 .ledger b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:4px}
-.ledger span{font-size:15px;font-weight:700;color:var(--ink)}
+.ledger .v{display:block;font-size:15px;font-weight:700;color:var(--ink);overflow-wrap:break-word}
 
 /* toc */
 .toc{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-bottom:32px}
@@ -87,7 +58,6 @@ select:focus{outline:2px solid var(--blue-bright);outline-offset:1px}
 .summary h2{font-size:23px;color:var(--ink);margin-bottom:16px}
 .summary p{margin-bottom:14px}
 .lead{font-size:17px;color:var(--ink);font-weight:600;line-height:1.55}
-strong{color:var(--ink)}
 .outcome-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0}
 .outcome{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--blue-bright);border-radius:8px;padding:16px}
 .outcome .val{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:5px}
@@ -141,9 +111,6 @@ table.tbl tr:nth-child(even) td{background:var(--stripe)}
 
 /* responsive */
 @media(max-width:640px){
-  body{font-size:15px}
-  .header,.content,.footer{padding-left:18px;padding-right:18px}
-  .header{padding-top:30px}.header h1{font-size:22px}
   .toc ol{column-count:1}
   .outcome-grid{grid-template-columns:1fr}
   .ledger{grid-template-columns:1fr 1fr}
@@ -160,15 +127,10 @@ table.tbl tr:nth-child(even) td{background:var(--stripe)}
 
 /* print / PDF: light theme, no chrome */
 @media print{
-  :root{--bg:#fff;--panel:#f6f8fa;--panel2:#eef1f4;--line:#d0d7de;--line-soft:#e6e9ec;--ink:#0d1117;--text:#24292f;--muted:#57606a;--muted2:#57606a;
-    --blue:#1f6feb;--blue-bright:#0b5cd5;--blue-bg:#f0f6ff;--blue-bd:#1f6feb;--green-bg:#dafbe1;--green-ink:#116329;--amber-bg:#fff8c5;--amber-ink:#7d4e00;--red-ink:#a40e26;--th-bg:#0d1117;--th-ink:#fff;--stripe:#fafbfc}
-  body{font-size:11.5px;background:#fff}
   .topnav,.dummy,.datamap,.dl-btn{display:none!important}
-  .header::before,.header::after{display:none}
   .callout.blue .ttl{color:#1f6feb}
   .pnode,.section-num{background:#fff}
   .section,.toc,.outcome,.callout,.road-tier,.faq-item,.pipeline,.rcard{page-break-inside:avoid}
-  a{color:inherit;text-decoration:none}
 }
 
 /* ---- v1 additions: month card, quarter groups, markdown bits, messages ---- */
@@ -189,15 +151,11 @@ table.tbl tr:nth-child(even) td{background:var(--stripe)}
 .mcard{flex-shrink:0;width:62px;text-align:center;background:var(--blue-bg);border:1px solid var(--blue-bd);border-radius:8px;padding:6px 4px;line-height:1.15}
 .mcard b{display:block;font-size:15px;letter-spacing:1px;color:#fff;text-transform:uppercase}
 .mcard span{font-size:11px;color:#cfe3ff}
-.msg{border:1px solid var(--line);border-radius:10px;padding:28px;text-align:center;color:var(--text);margin:28px 0;background:var(--panel)}
-.msg a{font-weight:700}
-.loading{color:var(--muted);padding:28px;text-align:center}
-.ledger{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.ledger{grid-template-columns:minmax(0,1.9fr) minmax(0,1.3fr) minmax(0,1.4fr) minmax(0,1.05fr)}   /* Service gets the most room (no Month box any more) */
 .ledger small{display:block;font-size:12px;color:var(--muted);margin-top:2px;font-weight:400}
 .md-list{margin:0 0 13px 22px}.md-list li{margin:4px 0}
 .fig{margin:16px 0}.fig img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
 .fig figcaption{font-size:12px;color:var(--muted);margin-top:6px}
-code{font-family:"Courier New",monospace;font-size:.92em;background:var(--panel2);padding:1px 5px;border-radius:4px}
 .faq-a p{margin-bottom:8px}
 .summary{margin-bottom:34px}
 @media(max-width:640px){
@@ -249,3 +207,33 @@ code{font-family:"Courier New",monospace;font-size:.92em;background:var(--panel2
   .bchip.bt{background:#fff8c5;color:#7d4e00;border-color:#d4a72c}.bchip.bc{background:#dafbe1;color:#116329;border-color:#4ac26b}
   .qt{background:#fff}.qt:not([open])>.qt-body{display:none}
 }
+
+/* ---- v3: orders on the reports page (migration 022) ---- */
+.rcard .side{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0}
+.rcard .d{font-size:12.5px;color:var(--muted);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rcard.order{cursor:default;border-left-color:var(--muted2)}
+.rcard.order:hover{border-color:var(--line);background:#000}
+.stchip{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;border:1px solid var(--muted2);color:var(--text);white-space:nowrap;line-height:1.4}
+.stchip.st-done{background:var(--green-bg);color:var(--green-ink);border-color:var(--green-ink)}
+.stchip.st-prog{background:var(--blue-bg);color:var(--blue-bright);border-color:var(--blue-bd)}
+.stchip.st-sched{border-style:dashed}
+.stchip.st-hold{background:var(--amber-bg);color:var(--amber-ink);border-color:var(--amber-ink)}
+@media(max-width:640px){
+  .rcard .side{width:100%;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .rcard .side .go{width:auto}
+}
+
+/* ---- v5: coloured cards (chips). Colour tokens and base .chip rules now live in /css/digiful-dark.css (shared with /qof); only report layout is here. ---- */
+/* index cards: line 1 = title + cards, line 2 = "Service: name" + SID card */
+.rcard .trow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.rcard .srow{display:block;margin-top:6px;line-height:1.9}   /* one run of text so a long service name wraps naturally; the SID card follows it inline */
+.rcard .srow .sl{color:var(--muted2)}
+.rcard .srow .chip{margin-left:2px}
+.rcard .srow .sn{color:var(--text)}
+.trow .bnote{align-self:center}
+/* report page delivery strip */
+.ledger .chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.ledger .chip{font-size:12px;white-space:normal}
+.ledger .chips .bnote{flex-basis:100%}
+/* quarter header: plan card (rose) */
+@media(max-width:640px){.ledger .svc{grid-column:1/-1}}
