@@ -516,18 +516,29 @@ function futureHtml(st){
 }
 
 /* ── service information (read only: never changes the selection) ── */
+/* picking off: only the services in this quarter's strategies (each title once); picking on: everything on offer */
+function infoOptions(){
+  if (C.allowPick || !C.strategies.length) return C.options;
+  var seen={}, out=[];
+  C.strategies.forEach(function(st){ st.items.forEach(function(i){
+    var k=i.opt.serviceId+'|'+i.opt.name;
+    if (!seen[k]){ seen[k]=true; out.push(i.opt); }
+  }); });
+  return out;
+}
+function infoTitle(o){ return o.name+' (SID '+o.serviceId+')'; }
 function renderInfoPick(){
-  var box=$('info-box');
-  if (!C.options.length){ box.style.display='none'; return; }
+  var box=$('info-box'), list=infoOptions();
+  if (!list.length){ box.style.display='none'; return; }
   box.style.display='';
-  $('info-select').innerHTML='<option value="">— Select a service to read about —</option>'+C.options.map(function(o){ return '<option value="'+esc(o.key)+'">'+esc(o.name)+'</option>'; }).join('');
+  $('info-select').innerHTML='<option value="">— Select a service to read about —</option>'+list.map(function(o){ return '<option value="'+esc(o.key)+'">'+esc(infoTitle(o))+'</option>'; }).join('');
 }
 function showServiceInfo(key){
-  var o=C.byKey[key], d=$('info-detail');
+  var o=infoOptions().filter(function(x){ return x.key===key; })[0], d=$('info-detail');
   if (!o){ d.innerHTML=''; return; }
   var s=needs(o), x=xiService(o.serviceId, C.quarter.id, o.name);
-  d.innerHTML='<div class="info-card"><div class="xi-titlerow"><h4>'+esc(o.name)+'</h4>'+x.head+'</div>'+x.row+(o.desc?'<p>'+esc(o.desc)+'</p>':'')+
-    (s?'<div class="svc-hint">Needs <strong>'+esc(svcName(s.req))+'</strong> first.</div>':'')+
+  d.innerHTML='<div class="info-card"><div class="xi-titlerow"><h4>'+esc(infoTitle(o))+'</h4>'+x.head+'</div>'+x.row+(o.desc?'<p>'+esc(o.desc)+'</p>':'')+
+    (s&&!histOk(s)?'<div class="svc-hint">Needs <strong>'+esc(svcName(s.req))+'</strong> first.</div>':'')+
     '<div class="info-pills">'+R.creditsChip(o.credits).outerHTML+(o.bonus?chipHtml('bn','🎁 '+o.bonus+' bonus credits (one time)'):'')+'</div></div>';
 }
 
