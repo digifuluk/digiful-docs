@@ -7,6 +7,10 @@ No build step, no external libraries, relative paths only.
 
 ```
 css/digiful-dark.css      Shared design tokens and components (used by every page; do not fork)
+assets/                   Shared components for any page
+  js/ext-info.js          "More information" buttons and overlay (video, image, text)
+  css/ext-info.css
+  demo/                   Fictional media for the demo pages only. Never put client media in this repo
 images/logo/              Brand logos
 reports/                  Client work reports
   index.html              Report list, grouped by quarter
@@ -34,10 +38,14 @@ qof/                      Quarter order form (quarter strategies)
 | Quarter form with picking only | `qof/index.html?src=local&fixture=plain` |
 | Quarter form with nothing open | `qof/index.html?src=local&fixture=closed` |
 
+Add `&media=one` (a single quarter button) or `&media=none` (no buttons) to compare the "more information" layouts.
+
 Add `&debug=1` to the quarter form to see the structured data behind a selection summary.
 
 ## Making changes
 
 - When a CSS or JS file changes, update the `?v=` value wherever it is linked, so browsers fetch the new copy.
-- `qof/` uses `css/digiful-dark.css` and `reports/assets/js/common.js`, so upload them together when they change.
+- `qof/` and `reports/` use `css/digiful-dark.css`, `reports/assets/js/common.js` and `assets/`, so upload them together when they change.
+- To use the "more information" buttons on another page, load `common.js`, then `assets/js/ext-info.js` and `assets/css/ext-info.css`.
+- Videos from Loom, Berrycast, YouTube, Vimeo and Gumlet play inside the overlay. Other hosts get an "open in a new tab" link; add a host in `parseEmbeds` (`common.js`).
 - Keep the `CNAME` file.

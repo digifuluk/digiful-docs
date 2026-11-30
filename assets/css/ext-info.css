@@ -1,0 +1,57 @@
+/* "More information" buttons and overlay (assets/js/ext-info.js). Colour tokens come from /css/digiful-dark.css. */
+.xi-btn { display:inline-block; min-height:34px; max-width:100%; padding:6px 12px; border-radius:20px; border:1px solid var(--blue-bright); background:#0d1f3c; color:#fff; font-family:inherit; font-size:12px; font-weight:700; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; }
+.xi-btn:hover { background:var(--blue); }
+.xi-btn:focus-visible, .xi-close:focus-visible, .xi-open:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+.xi-row { display:flex; flex-wrap:wrap; justify-content:flex-start; gap:8px; margin:8px 0 4px; }
+.xi-titlerow { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.xi-titlerow > :first-child { min-width:0; }
+.xi-titlerow .xi-btn { flex-shrink:0; }
+
+/* quarter boxes */
+.xi-host { position:relative; scroll-margin-top:12px; }
+.xi-row-quarter { margin:0 0 12px; }
+.xi-head-btn { position:absolute; top:13px; right:44px; max-width:128px; }
+summary.xi-has-head h2 { padding-right:128px; }
+summary.xi-has-head .fold-meta { margin-top:9px; }
+.xi-host.xi-qgroup { margin-top:18px; }
+.xi-host.xi-qgroup > .qgroup { margin-top:0; }
+.xi-qgroup > .xi-head-btn { top:11px; right:14px; }
+.xi-qgroup > .qgroup > summary.xi-has-head { padding-right:150px; }
+.xi-qgroup > .qgroup > summary.xi-has-head h2 { padding-right:0; }
+.xi-qgroup > .qgroup > .xi-row-quarter { padding:0 14px; }
+
+@media (max-width:380px) {
+  .xi-head-btn { right:40px; max-width:104px; padding:6px 9px; }
+  summary.xi-has-head h2 { padding-right:96px; }
+}
+
+@media (max-width:640px) {   /* reports quarter headings: title and button share the first line, details wrap underneath */
+  .xi-qgroup > .qgroup > summary.xi-has-head { padding-right:14px; }
+  .xi-qgroup > .qgroup > summary.xi-has-head h2 { flex:1; padding-right:120px; }
+  .xi-qgroup > .qgroup > summary.xi-has-head .range { flex-basis:100%; }
+}
+
+/* overlay */
+html.xi-lock { overflow:hidden; }
+.xi-dialog { width:min(960px, calc(100% - 20px)); max-width:none; max-height:calc(100% - 20px); margin:auto; padding:0; border:1px solid var(--line); border-radius:14px; background:#0d1117; color:var(--text); overflow:auto; }
+.xi-dialog::backdrop { background:rgba(0,0,0,.82); }
+.xi-dialog[open] { position:fixed; inset:0; }
+.xi-panel { padding:14px 16px 18px; }
+.xi-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:12px; }
+.xi-titles { min-width:0; }
+.xi-head h3 { margin:0; font-size:17px; line-height:1.35; color:var(--ink); }
+.xi-context { margin:2px 0 0; font-size:12px; color:var(--muted); }
+.xi-context:empty { display:none; }
+.xi-close { flex-shrink:0; width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:#161b22; color:#fff; font-size:16px; cursor:pointer; }
+.xi-content .fig { margin:0; }
+.xi-content .videoWrapper { position:relative; width:100%; padding-top:56.25%; background:#000; border-radius:8px; overflow:hidden; }
+.xi-content .videoWrapper iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+.xi-content video { display:block; width:100%; max-height:70vh; background:#000; border-radius:8px; }
+.xi-image { max-height:70vh; overflow:auto; border-radius:8px; text-align:center; }
+.xi-image img { display:block; max-width:100%; max-height:70vh; margin:0 auto; cursor:zoom-in; }
+.xi-image.zoom { text-align:left; }
+.xi-image.zoom img { max-width:none; max-height:none; width:220%; cursor:zoom-out; }
+.xi-hint { margin:8px 0 0; font-size:12px; color:var(--muted); }
+.xi-open { display:inline-block; margin-top:10px; min-height:32px; font-size:13px; font-weight:700; color:var(--blue-bright); }
+.xi-text { margin:10px 0 0; font-size:14.5px; line-height:1.6; white-space:pre-line; overflow-wrap:anywhere; color:var(--text); }
+.xi-content > .xi-text:first-child { margin-top:0; }

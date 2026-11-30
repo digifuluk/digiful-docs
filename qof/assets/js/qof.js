@@ -60,24 +60,37 @@ var FIXTURE = {
   prior_completed:[{service_id:4,times_completed:1,last_service_month:'2026-01',last_completed_date:null}],
   proposals:[],
   strategies:[
-    {strategy_id:1, ref:'Option A', name:'Full build', description:'Build the data foundations, the internal tool and the follow-up emails together.', outcome:'By the end of the quarter your team has one working tool and enquiries are followed up automatically.',
-      focus:'Getting the whole system live', not_focus:null, recommended:true, plan_notice:'This is an ongoing plan change, not a temporary uplift. Standard contract downgrade conditions apply.',
+    {strategy_id:1, ref:'Strategy A', name:'Full build', description:'Build the data foundations, the internal tool and the follow-up emails together.', outcome:'By the end of the quarter your team has one working tool and enquiries are followed up automatically.',
+      focus:'Getting the whole system live', not_focus:'New marketing campaigns', recommended:true, plan_notice:'This is an ongoing plan change, not a temporary uplift. Standard contract downgrade conditions apply.',
       uplift:demoUplift('ONGOING'), items:demoItems([30,21,22,18,19,24,28],[D1,D1,D2,D2,D3,D3,D3],100),
       future:[
         {step:1, strategy_id:5, name:'Measure and refine', description:'Check what the new tool and emails are doing, then tighten them.', outcome:'Decisions based on real numbers.', credits:450, plan:ADV, items:demoItems([4,36,1],null,500)},
         {step:2, strategy_id:6, name:'Grow and automate', description:'Extend the tool and automate more follow-up.', outcome:null, credits:400, plan:ADV, items:demoItems([24,19,28],null,600)}]},
-    {strategy_id:2, ref:'Option B', name:'Essentials', description:'Tidy the foundations and set up the follow-up emails.', outcome:'Reliable tracking and a working follow-up sequence.', focus:'Core improvements at your standard plan', not_focus:null, recommended:false, plan_notice:null,
-      uplift:null, items:demoItems([4,30,14,18,19,8],[D1,D1,D1,D2,D2,D3],200), future:[]},
-    {strategy_id:3, ref:'Option C', name:'One-quarter sprint', description:'A busier quarter, then back to your standard plan.', outcome:null, focus:'Speed this quarter', not_focus:'A longer commitment', recommended:false, plan_notice:null,
+    {strategy_id:2, ref:'Strategy B', name:'Essentials', description:'Tidy the foundations and set up the follow-up emails.', outcome:'Reliable tracking and a working follow-up sequence.', focus:'Core improvements at your standard plan', not_focus:'Building new tools', recommended:false, plan_notice:null,
+      uplift:null, items:demoItems([4,30,14,18,19,8],[D1,D1,D1,D2,D2,D3],200).map(function(i){ if (i.service_id===4) i.bonus_credits=50; return i; }), future:[]},
+    {strategy_id:3, ref:'Strategy C', name:'One-quarter sprint', description:'A busier quarter, then back to your standard plan.', outcome:null, focus:'Speed this quarter', not_focus:'A longer commitment', recommended:false, plan_notice:null,
       uplift:demoUplift('ONE_QUARTER'), items:demoItems([30,21,22,18,19,14],[D1,D1,D2,D2,D3,D3],300),
       future:[{step:1, strategy_id:5, name:'Measure and refine', description:'Check what is working, then tighten it.', outcome:null, credits:450, plan:STD, items:demoItems([4,36,1],null,700)}]}],
   work_summary:{quarter_id:10, q:'Q2', year:2026, label:'Sep–Nov 26', in_progress:true, credits_used:550, reports_key:null,
     orders:[
-      {title:'Website tracking review', service_month:'2026-09', status:'Completed', credits:150, has_report:true},
-      {title:'Landing page', service_month:'2026-10', status:'Completed', credits:150, has_report:true},
-      {title:'Email platform setup', service_month:'2026-11', status:'In Progress', credits:200, has_report:false},
-      {title:'Small setup enhancement', service_month:null, status:'Approved', credits:50, has_report:false}]}
+      {service_id:4, title:'Website tracking review', service_month:'2026-09', status:'Completed', credits:150, has_report:true},
+      {service_id:14, title:'Landing page', service_month:'2026-10', status:'Completed', credits:150, has_report:true},
+      {service_id:18, title:'Email platform setup', service_month:'2026-11', status:'In Progress', credits:200, has_report:false},
+      {service_id:28, title:'Small setup enhancement', service_month:null, status:'Approved', credits:50, has_report:false}]}
 };
+/* "more information" demo items (same shape as get_ext_info). &media=one = a single quarter button; &media=none = no buttons */
+function xi(id, kind, label, title, url, body, quarter, service, global){
+  return {ext_info_id:id, kind:kind, button_label:label, title:title, url:url, body:body, quarter_id:quarter, service_id:service, is_global:!!global, sort_order:id}; }
+var DEMO_VIDEO='../assets/demo/walkthrough.html', DEMO_IMAGE='../assets/demo/mockup.svg';
+var DEMO_EXT = [
+  xi(1,'video','▶ Overview','Quarter walkthrough',DEMO_VIDEO,null,10,null),
+  xi(2,'image','🖼 Highlights','Quarter highlights',DEMO_IMAGE,null,10,null),
+  xi(3,'video',null,'Tracking walkthrough',DEMO_VIDEO,null,10,4),
+  xi(4,'text',null,'What this covers',null,'We install your email platform, tidy your contact list and check that sending works.\n\nThis note shows for every client who sees this service.',null,18,true),
+  xi(5,'image',null,'Data model mockup',DEMO_IMAGE,'An example of how the pieces could connect.',11,30),
+  xi(6,'video',null,'Workflow walkthrough',DEMO_VIDEO,null,11,21),
+  xi(7,'image',null,'Workflow mockup',DEMO_IMAGE,null,11,21)];
+function demoExt(){ var mode=params.get('media'); return mode==='none' ? [] : mode==='one' ? DEMO_EXT.filter(function(i){ return i.ext_info_id!==2; }) : DEMO_EXT; }
 function fixtureFor(){
   var f = JSON.parse(JSON.stringify(FIXTURE)), mode = params.get('fixture');
   if (mode === 'closed') return {status:'error', code:'no_live_form', last_confirmed:f.last_confirmed, client:f.client};
@@ -113,8 +126,16 @@ function load(){
     .catch(function(e){ if (e && (e.kind === 'auth' || e.kind === 'state')) throw e; throw {kind:'network', err:e}; });
 }
 
+/* optional extras (videos, mockups, notes). Loaded alongside the form; the page works without them */
+function loadExtras(){
+  if (!window.ExtInfo) return Promise.resolve(null);
+  if (DATA_SOURCE === 'local') return Promise.resolve(window.ExtInfo.store(demoExt()));
+  return window.ExtInfo.load({url:SUPABASE_URL, key:SUPABASE_KEY, clientId:Number(params.get('c')), authKey:params.get('k')});
+}
+
 /* ══════════ CONTRACT (the only shape the renderer reads) ══════════ */
 var C, SVCID = {};
+var XI = null;   // "more information" items (assets/js/ext-info.js)
 /* higher plan offered by a strategy: ONE_QUARTER uplift (reverts) or ONGOING change; null when there is none.
    The server decides validity and bonus eligibility. */
 var ONGOING_NOTICE = 'This is an ongoing plan, not a temporary one-quarter uplift. Standard contract downgrade conditions apply.';
@@ -152,7 +173,7 @@ function toContract(p, meta){
   function itemOpt(i){ return {key:'si:'+i.item_id, pid:null, itemId:i.item_id, serviceId:i.service_id, name:i.name, desc:i.description,
     credits:Number(i.credits), gbp:i.price_gbp, bonus:Number(i.bonus_credits||0), skipDep:!!i.skip_dependency_check}; }
   var strategies = (p.strategies||[]).map(function(st){ return {
-    id:st.strategy_id, ref:st.ref, name:st.name, desc:st.description, outcome:st.outcome, focus:st.focus, notFocus:st.not_focus, recommended:!!st.recommended,
+    id:st.strategy_id, ref:st.ref||st.name, name:st.name, desc:st.description, outcome:st.outcome, focus:st.focus, notFocus:st.not_focus, recommended:!!st.recommended,
     uplift:toUplift(st.uplift),
     notice:st.plan_notice || (st.uplift && st.uplift.term==='ONGOING' ? ONGOING_NOTICE : ''),
     items:(st.items||[]).map(function(i){
@@ -169,7 +190,7 @@ function toContract(p, meta){
     origin:meta.origin, generatedAt:p.generated_at,
     clientId:p.client.client_id, clientName:p.client.client_name, lastConfirmed:p.last_confirmed,
     qofId:form.qof_id, allowPick:!!form.allow_service_pick, introNote:form.intro_note||'', pricedOn:form.priced_on||null,
-    quarter:{ label:q.label, qName:q.q_name, year:q.year, periodStart:q.period_start, deadline:q.deadline_date, months:q.months },
+    quarter:{ id:q.quarter_id, label:q.label, qName:q.q_name, year:q.year, periodStart:q.period_start, deadline:q.deadline_date, months:q.months },
     perMonth:p.plan.credits_per_month,
     plans:plans,
     credits:{ allowance:Number(cr.allowance_credits||0), bonus:Number(cr.bonus_credits||0), refund:Number(cr.refund_credits||0),
@@ -177,8 +198,7 @@ function toContract(p, meta){
               available:Number(cr.available_credits||0), projected:!!cr.allowance_projected },
     bonuses:(p.bonuses||[]).map(function(b){ return {type:b.type, credits:Number(b.credits)}; }),
     catalogue:catalogue, options:options, byKey:byKey, usingProposals:usingProposals, strategies:strategies,
-    work: (w && w.orders && w.orders.length) ? { quarterId:w.quarter_id, q:w.q, year:w.year, label:w.label, inProgress:!!w.in_progress,
-            creditsUsed:w.credits_used, orders:w.orders, reportsKey:w.reports_key } : null,
+    work: (w && w.orders && w.orders.length) ? { quarterId:w.quarter_id, q:w.q, year:w.year, label:w.label, creditsUsed:w.credits_used, orders:w.orders, reportsKey:w.reports_key } : null,
     done:done
   };
 }
@@ -304,24 +324,38 @@ function renderInfo(){
   if (C.lastConfirmed) dl+='<div class="l3">Last confirmed quarter: '+esc(C.lastConfirmed.q_name)+' ('+esc(C.lastConfirmed.label)+')</div>';
   if (C.pricedOn) dl+='<div class="l3">Credits and prices quoted on '+esc(longDate(C.pricedOn))+', held while this form is open.</div>';
   if (C.introNote) dl+='<p class="intro-note">'+esc(C.introNote)+'</p>';
-  ib.innerHTML='<h4>'+esc(C.clientName)+'</h4><div class="l2"><span>'+esc(planTitle(curPlan()))+'</span><span class="sep">·</span><span>'+C.perMonth+' credits/month</span><span class="sep">·</span><span>'+esc(C.quarter.qName)+' ('+esc(C.quarter.label)+')</span></div>'+dl;
+  ib.innerHTML='<summary><h2>'+esc(C.clientName)+'</h2></summary><div class="box-body"><div class="l2"><span>'+esc(planTitle(curPlan()))+'</span><span class="sep">·</span><span>'+C.perMonth+' credits/month</span><span class="sep">·</span><span>'+esc(C.quarter.qName)+' ('+esc(C.quarter.label)+')</span></div>'+dl+'</div>';
 
   var sb=$('status-bar');
   if (C.origin==='live'){ sb.className='status live'; sb.textContent='● Up to date as of '+new Date(C.generatedAt).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}); }
   else { sb.className='status demo'; sb.textContent='Demo data (fictional client) — not a live account.'; }
-  $('proto-note').style.display='';
   var has=C.strategies.length>0;
-  $('header-desc').textContent = has ? 'These are your quarter strategies. Compare them, see how your credits are used, then send us your choice.'
+  var pn=$('proto-note'); pn.style.display='';
+  pn.innerHTML='<strong>How to confirm:</strong> '+(has
+    ? 'view the options in Pt.1, select your best fit in Pt.2, then create your summary and send it to us in your client portal or on WhatsApp.'
+    : 'nothing is sent automatically from this page. Create your summary in Pt.2, copy it and send it to us in your client portal or on WhatsApp.');
+  var intro=['This form shows your quarter strategies for comparison.'];
+  if (C.work) intro.push('You can also view a summary of your last quarter’s work.');
+  if (C.strategies.some(function(s){return s.recommended;})) intro.push('Our recommended strategy is marked with a star ⭐.');
+  if (C.strategies.some(function(s){return s.future.length>0;})) intro.push('We’ve also shown how the work in some strategies could progress in future, so you can see the longer-term picture.');
+  $('header-desc').textContent = has ? intro.join(' ')
                   : C.allowPick ? 'Choose the services you’d like this quarter and see how your credits are used.' : 'Your quarter options will appear here.';
   $('p1-title').textContent = has ? 'Part 1: Your quarter strategies' : C.allowPick ? 'Part 1: Choose your services' : 'Part 1: No options available yet';
-  var sub = has ? 'Select a strategy to see what it includes'+(C.allowPick?', or choose services one at a time.':'.')
+  var sub = has ? 'Select a strategy for more options'+(C.allowPick?', or choose services one at a time.':':')
           : !C.allowPick ? 'There’s nothing to choose just yet — we’ll be in touch.'
           : C.usingProposals ? 'These are your service options for this quarter.' : 'Choose from all of our available services.';
   if (C.allowPick) sub+=' Some services need an earlier one first — we’ll show you when that’s the case. Choosing a month is optional.';
   $('p1-sub').textContent=sub;
-  $('part2-empty').textContent = !C.allowPick ? 'Select a strategy above to see your credits.'
+  $('part2-empty').textContent = !C.allowPick ? 'Select a strategy to see your credits.'
           : has ? 'Select a strategy, or choose at least one service, to see your credits.' : 'Choose at least one service above to see your credits.';
   $('part2').style.display = (!has && !C.allowPick) ? 'none' : '';
+}
+
+/* ── "more information" buttons beside service titles: {head: beside the title, row: under it} ── */
+function xiService(serviceId, quarterId, name){
+  if (!XI) return {head:'', row:''};
+  var b = window.ExtInfo.serviceButtons(XI.forService(serviceId, quarterId), name);
+  return {head:b.head ? b.head.outerHTML : '', row:b.row ? b.row.outerHTML : ''};
 }
 
 /* ── previous quarter work summary (collapsed) ── */
@@ -335,57 +369,86 @@ function renderWork(){
   if (!w){ box.style.display='none'; box.innerHTML=''; return; }
   var total=Number(w.creditsUsed); if (!isFinite(total) || w.creditsUsed===null) total=w.orders.reduce(function(a,o){return a+Math.abs(Number(o.credits)||0);},0);
   var rows=w.orders.map(function(o){
-    var m=R.month(o.service_month);
-    return '<div class="work-row"><div class="wr-main"><span class="svc-name">'+esc(R.wrapSlashes(o.title))+'</span>'+
+    var m=R.month(o.service_month), x=xiService(o.service_id, w.quarterId, o.title);
+    return '<div class="work-row"><div class="wr-main"><span class="svc-name">'+esc(R.wrapSlashes(o.title))+'</span>'+x.row+
       '<span class="wr-sub"><span class="stchip '+R.statusClass(o.status)+'">'+esc(R.status(o.status))+'</span>'+(m?'<span>'+esc(m.text)+'</span>':'')+'</span></div>'+
-      '<span class="cc">'+Math.abs(Number(o.credits)||0)+' cr</span></div>';
+      '<div class="si-side">'+x.head+'<span class="cc">'+Math.abs(Number(o.credits)||0)+' cr</span></div></div>';
   }).join('');
   var label='View full '+esc(w.q)+' reports →';
   var link = C.origin==='demo' ? '<button type="button" class="btn secondary" id="work-link" disabled>'+label+'</button><div class="svc-hint">The reports button works on a live client link.</div>'
            : w.reportsKey ? '<a class="btn secondary" id="work-link" target="_blank" rel="noopener noreferrer" href="'+esc(reportsUrl(w))+'">'+label+'</a>' : '';
+  /* "to date" only while something in the list is not yet marked Completed */
+  var done=w.orders.filter(function(o){ return o.status==='Completed'; }).length;
+  var toDate=done<w.orders.length ? '<p class="work-todate">Work shown to date: '+done+' of '+w.orders.length+' item'+(w.orders.length!==1?'s':'')+' completed.</p>' : '';
   box.style.display='';
-  box.innerHTML='<details class="fold" id="work-fold"><summary><span class="fold-title">'+esc(w.q)+' work summary'+(w.inProgress?' (to date)':'')+'</span>'+
+  box.innerHTML='<details class="box box-work" id="work-fold"><summary><h2>'+esc(w.q)+' Summary</h2>'+
     '<span class="fold-meta">'+esc(w.label)+' · '+w.orders.length+' item'+(w.orders.length!==1?'s':'')+' · '+total.toLocaleString('en-GB')+' credits</span></summary>'+
-    '<div class="fold-body"><div class="work-list">'+rows+'</div>'+link+'</div></details>';
+    '<div class="box-body">'+toDate+'<div class="work-list">'+rows+'</div>'+link+'</div></details>';
+  if (XI) window.ExtInfo.decorateQuarter($('work-fold'), XI.forQuarter(w.quarterId), w.q+' '+w.year+' ('+w.label+')', box.querySelector('.box-body'));
 }
 
 /* ── strategies ── */
-function stratLabel(s){
-  var u=s.uplift;
-  /* kept short so it fits a phone-width dropdown; the card underneath gives the full plan name */
-  var pl=u ? planShort(u.plan).split(':')[0]+(u.ongoing?' ongoing':', 1 quarter') : '';
-  return (s.recommended?'⭐ ':'')+s.ref+(s.name && s.name!==s.ref?' · '+s.name:'')+(u?' ('+pl+')':'');
+/* one card set per place; all are built once and kept in step by updateCards() */
+var CARD_SETS=['cards-top','cards-p2','cards-bottom'];
+function buildCards(){
+  CARD_SETS.forEach(function(id){
+    var box=$(id), p2=id==='cards-p2';
+    box.style.setProperty('--n', Math.min(Math.max(C.strategies.length,1),3));
+    box.innerHTML=C.strategies.map(function(s,i){
+      return '<div class="s-card c'+(i%3)+'" data-card="'+s.id+'"><button type="button" class="s-pick" data-pick="'+s.id+'" aria-pressed="false">'+
+        '<span class="s-ref">'+(s.recommended?'⭐ ':'')+esc(s.ref)+'</span>'+
+        (s.name && s.name!==s.ref?'<span class="s-name">'+esc(s.name)+'</span>':'')+
+        (s.recommended?'<span class="s-rec">Recommended</span>':'')+
+        (p2?'<span class="s-sel">✓ Selected</span>':'')+'</button>'+
+        (p2?'<button type="button" class="s-view" data-view="'+s.id+'" aria-label="View details of '+esc(s.ref)+'">View details</button>':'')+'</div>';
+    }).join('');
+    if (!C.strategies.length) box.hidden=true;
+  });
 }
-function itemHtml(opt, side, warn){
-  return '<div class="strat-item"><div class="si-main"><span class="svc-name">'+esc(opt.name)+'</span>'+
+function updateCards(){
+  var st=strategy();
+  Array.prototype.forEach.call(document.querySelectorAll('.s-card'), function(c){
+    var on=Number(c.getAttribute('data-card'))===stratId;
+    c.classList.toggle('on', on);
+    c.querySelector('.s-pick').setAttribute('aria-pressed', on?'true':'false');
+  });
+  $('cards-bottom').hidden=!st;
+  $('p2-title').textContent = st ? 'Part 2: Confirm '+st.ref : 'Part 2: Your credits';
+  Array.prototype.forEach.call(document.querySelectorAll('.go-p2'), function(b){ b.hidden=!st; b.textContent=st?'Confirm '+st.ref+' in Pt.2':''; });
+  $('review-btn').hidden=!C.strategies.length;
+}
+function itemHtml(opt, side, warn, quarterId){
+  var x=xiService(opt.serviceId, quarterId, opt.name);
+  return '<div class="strat-item"><div class="si-main"><span class="svc-name">'+esc(opt.name)+'</span>'+x.row+
     '<span class="svc-desc">'+esc(opt.desc||'')+'</span>'+(warn||'')+'</div>'+
-    '<div class="si-side"><span class="cc">'+opt.credits+' cr</span>'+(side||'')+
+    '<div class="si-side">'+x.head+'<span class="cc">'+opt.credits+' cr</span>'+(side||'')+
     (opt.bonus?'<span class="tag tag-now">🎁 +'+opt.bonus+' bonus</span>':'')+'</div></div>';
 }
 function whyHtml(t){ return t ? '<div class="why"><span class="why-label">Why this</span><p>'+esc(t)+'</p></div>' : ''; }
+function prioHtml(st){
+  function card(cls, label, text){ return text ? '<div class="prio-card '+cls+'"><span class="prio-label">'+label+'</span><span>'+esc(text)+'</span></div>' : ''; }
+  var h=card('high','High priority',st.focus)+card('low','Lower priority',st.notFocus);
+  return h ? '<div class="prio">'+h+'</div>' : '';
+}
 function renderStrat(){
   var box=$('strat-box');
   if (!C.strategies.length){ box.style.display='none'; return; }
   box.style.display='';
-  var opts='<option value="">— Select a strategy —</option>'+C.strategies.map(function(s){
-    return '<option value="'+s.id+'"'+(s.id===stratId?' selected':'')+'>'+esc(stratLabel(s))+'</option>'; }).join('');
-  $('strat-select').innerHTML=opts;
-  $('strat-remove').hidden = !stratId;
+  $('strat-remove').hidden = !(stratId && C.allowPick);
   var st=strategy(), d=$('strat-detail');
   if (!st){ d.innerHTML=''; return; }
   var sel=selection(), credits=0, bonus=0;
   var list=st.items.map(function(i){
     credits+=i.opt.credits; bonus+=i.opt.bonus;
     var ps=prereqState(i.opt, sel), warn=ps.ok?'':'<div class="svc-hint warn">Needs <strong>'+esc(svcName(needs(i.opt).req))+'</strong> first.</div>';
-    return itemHtml(i.opt, '<span class="si-month">'+(i.month!=null?'Start: '+esc(monthShort(i.month)):'Any month')+'</span>', warn);
+    return itemHtml(i.opt, i.month!=null?'<span class="si-month">Start: '+esc(monthShort(i.month))+'</span>':'', warn, C.quarter.id);
   }).join('');
   /* keep the future block as the client left it when the same strategy is redrawn */
   var open={}; Array.prototype.forEach.call(d.querySelectorAll('details[data-fold]'), function(x){ open[x.getAttribute('data-fold')]=x.open; });
-  d.innerHTML='<div class="strat-card"><div class="strat-head"><span class="strat-ref">'+esc(st.ref)+'</span><span class="strat-name">'+esc(st.name)+'</span>'+(st.recommended?'<span class="tag tag-now">⭐ Recommended</span>':'')+(st.uplift?'<span class="tag tag-up">'+(st.uplift.ongoing?'Ongoing upgrade':'One-quarter uplift')+'</span>':'')+'</div>'+
+  d.innerHTML='<div class="strat-card c'+(C.strategies.indexOf(st)%3)+'"><div class="strat-head"><span class="strat-ref">'+esc(st.ref)+'</span><span class="strat-name">'+esc(st.name)+'</span>'+(st.recommended?'<span class="tag tag-rec">⭐ Recommended</span>':'')+(st.uplift?'<span class="tag tag-up">'+(st.uplift.ongoing?'Ongoing upgrade':'One-quarter uplift')+'</span>':'')+'</div>'+
     (st.desc?'<p class="strat-desc">'+esc(st.desc)+'</p>':'')+
     whyHtml(st.outcome)+
-    (st.focus?'<div class="svc-hint"><strong>Best for:</strong> '+esc(st.focus)+'</div>':'')+
-    (st.notFocus?'<div class="svc-hint"><strong>Not ideal for:</strong> '+esc(st.notFocus)+'</div>':'')+
+    prioHtml(st)+
     '<div class="strat-items">'+list+'</div>'+
     '<div class="strat-total"><span>Strategy total</span><span class="cc">'+credits+' cr'+(bonus?' · includes 🎁 +'+bonus+' bonus credits':'')+'</span></div></div>'+
     planCard(st)+futureHtml(st);
@@ -446,8 +509,8 @@ function renderInfoPick(){
 function showServiceInfo(key){
   var o=C.byKey[key], d=$('info-detail');
   if (!o){ d.innerHTML=''; return; }
-  var s=needs(o);
-  d.innerHTML='<div class="info-card"><h4>'+esc(o.name)+'</h4>'+(o.desc?'<p>'+esc(o.desc)+'</p>':'')+
+  var s=needs(o), x=xiService(o.serviceId, C.quarter.id, o.name);
+  d.innerHTML='<div class="info-card"><div class="xi-titlerow"><h4>'+esc(o.name)+'</h4>'+x.head+'</div>'+x.row+(o.desc?'<p>'+esc(o.desc)+'</p>':'')+
     (s?'<div class="svc-hint">Needs <strong>'+esc(svcName(s.req))+'</strong> first.</div>':'')+
     '<div class="info-pills">'+R.creditsChip(o.credits).outerHTML+(o.bonus?chipHtml('bn','🎁 '+o.bonus+' bonus credits (one time)'):'')+'</div></div>';
 }
@@ -467,7 +530,8 @@ function rowHtml(r, sel){
   var info='';
   if (cur){
     var ps=prereqState(cur, sel), d=C.done[cur.serviceId];
-    info+='<div class="svc-desc">'+esc(cur.desc||'')+'</div>';
+    var more=XI ? window.ExtInfo.row(XI.forService(cur.serviceId, C.quarter.id), cur.name) : null;
+    info+=(more?more.outerHTML:'')+'<div class="svc-desc">'+esc(cur.desc||'')+'</div>';
     if (ps.via==='selection') info+='<div class="svc-hint">Follows <strong>'+esc(svcName(needs(cur).req))+'</strong>.</div>';
     if (ps.via==='history') info+='<div class="svc-hint ok">Prerequisite ('+esc(svcName(needs(cur).req))+') already completed.</div>';
     if (cur.bonus) info+='<div class="svc-hint ok">🎁 Ordering this adds <strong>+'+cur.bonus+' bonus credits</strong> to this quarter.</div>';
@@ -653,7 +717,7 @@ function renderPlanView(packed, plan){
   } else re.className='callout reassure';
 }
 
-function renderAll(){ renderStrat(); renderRows(); renderPart2(); }
+function renderAll(){ renderStrat(); renderRows(); renderPart2(); updateCards(); }
 
 /* ══════════ SUMMARY (read-only for now — nothing is saved) ══════════ */
 function buildSummary(){
@@ -667,7 +731,7 @@ function buildSummary(){
     : onOn?' — ongoing from '+longDate(C.quarter.periodStart)+' (to be confirmed)'
     : plan.current?(u?' (standard plan, without the '+(u.ongoing?'upgrade':'uplift')+')':' (standard plan)')
     : ' (to be confirmed)'));
-  if (st) lines.push('Strategy: '+st.ref+(st.name!==st.ref?' · '+st.name:''));
+  if (st) lines.push((/^strategy\b/i.test(st.ref)?'':'Strategy: ')+st.ref+(st.name && st.name!==st.ref?' · '+st.name:''));
   if (C.pricedOn) lines.push('Credits and prices quoted on '+longDate(C.pricedOn));
   lines.push('');
   lines.push('THIS QUARTER ('+q.used+' of '+total+' credits'+(q.bonus?', incl. '+q.bonus+' service bonus':'')+'):');
@@ -707,7 +771,7 @@ function buildSummary(){
 function showSummary(){
   var s=buildSummary(), box=$('summary-box');
   box.innerHTML='<pre id="sum-text">'+esc(s.text)+'</pre><button class="btn secondary" id="copy-btn" type="button">Copy summary</button>'+
-    '<div class="svc-hint" style="margin-top:6px">This isn’t sent automatically. Copy it and send it to us in your client portal.</div>'+
+    '<div class="svc-hint" style="margin-top:6px">This isn’t sent automatically. Copy it and send it to us in your client portal or on WhatsApp.</div>'+
     (params.get('debug')==='1'?'<details><summary>Structured data (JSON)</summary><pre>'+esc(JSON.stringify(s.payload,null,2))+'</pre></details>':'');
   box.className='summary-box show';
   $('copy-btn').addEventListener('click', function(){
@@ -746,11 +810,21 @@ function wire(){
     var s=document.querySelector('.svc-select[data-rid="'+empty.rid+'"]'); if (s && s.focus) s.focus();
   });
   function chooseStrategy(id){
+    if (id===stratId) return;                 // re-tapping the selected card changes nothing (and keeps any summary)
     stratId=id; upliftOff=false; clearSummary();
     renderAll();
   }
-  $('strat-select').addEventListener('change', function(){ chooseStrategy(this.value?Number(this.value):null); });
   $('strat-remove').addEventListener('click', function(){ chooseStrategy(null); });
+  $('main').addEventListener('click', function(e){
+    var t=e.target.closest ? e.target.closest('[data-pick],[data-view],[data-jump]') : null; if (!t) return;
+    var jump=t.getAttribute('data-jump');
+    if (jump==='p2'){ openAndShow('part2', $('part2')); return; }
+    if (jump==='p1'){ openAndShow('part1', $('cards-top')); return; }
+    if (t.hasAttribute('data-view')){ chooseStrategy(Number(t.getAttribute('data-view'))); openAndShow('part1', $('strat-detail')); return; }
+    var id=Number(t.getAttribute('data-pick')), set=t.closest('.s-cards').id;
+    if (set==='cards-p2') keepInPlace($('cards-p2'), function(){ chooseStrategy(id); });
+    else { chooseStrategy(id); scrollToEl(set==='cards-top' ? $('strat-detail') : $('cards-top')); }
+  });
   function onPlan(e){
     var t=e.target.closest ? e.target.closest('[data-plan]') : null; if (!t) return;
     var id=Number(t.getAttribute('data-plan')), u=uplift();
@@ -764,32 +838,33 @@ function wire(){
   $('def-caption').addEventListener('click', onPlan);
   $('summary-btn').addEventListener('click', showSummary);
   $('info-select').addEventListener('change', function(){ showServiceInfo(this.value); });
-  $('pdf-btn').addEventListener('click', savePdf);
-  window.addEventListener('beforeprint', unfoldAll);
-  window.addEventListener('afterprint', refold);
 }
 
-/* ══════════ SAVE AS PDF (the browser's print dialog; folded sections are opened for the copy) ══════════ */
-var folded=null;
-function unfoldAll(){
-  if (folded) return;
-  folded=Array.prototype.map.call(document.querySelectorAll('#main details'), function(d){ var was=d.open; d.open=true; return [d,was]; });
+/* ══════════ MOVING BETWEEN PARTS ══════════ */
+function scrollToEl(el){
+  var calm=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({behavior:calm?'auto':'smooth', block:'start'});
 }
-function refold(){ if (!folded) return; folded.forEach(function(x){ x[0].open=x[1]; }); folded=null; }
-function savePdf(){ unfoldAll(); window.print(); setTimeout(refold, 1000); }
-function inFrame(){ try{ return window.self!==window.top; }catch(e){ return true; } }
+function openAndShow(boxId, target){ $(boxId).open=true; scrollToEl(target); }
+/* changing strategy in Part 2 changes the height of Part 1 above it: hold the tapped cards still on screen */
+function keepInPlace(el, change){
+  var before=el.getBoundingClientRect().top; change();
+  var moved=el.getBoundingClientRect().top-before; if (!moved) return;
+  var root=document.documentElement, was=root.style.scrollBehavior;
+  root.style.scrollBehavior='auto'; window.scrollBy(0, moved); root.style.scrollBehavior=was;
+}
 
 function fail(msg, cls){ var sb=$('status-bar'); sb.className='status '+(cls||'err'); sb.innerHTML=msg; }
 
 document.addEventListener('DOMContentLoaded', function(){
   dropOldCache();
-  load().then(function(res){
+  Promise.all([load(), loadExtras()]).then(function(both){
+    var res=both[0]; XI=both[1];
     C = toContract(res.payload, res);
     C.catalogue.forEach(function(s){ SVCID[s.id]=s; });
     planId = curPlan().id;
     rows = [{rid:++ridCounter, key:null, month:null}];
-    renderInfo(); renderWork(); renderInfoPick(); wire(); renderAll();
-    if (inFrame()){ $('open-tab').href=location.href; $('pdf-hint').hidden=false; }
+    renderInfo(); renderWork(); renderInfoPick(); buildCards(); wire(); renderAll();
     $('main').style.display='';
   }).catch(function(e){
     if (e && e.kind==='link') fail('This page needs your personal link. Please open it from the link we sent you.');

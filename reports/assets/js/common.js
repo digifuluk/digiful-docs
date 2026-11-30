@@ -200,7 +200,10 @@
         else if (h === "play.gumlet.io") {
           if (/^\/embed\/[A-Za-z0-9_-]{6,64}$/.test(p)) src = "https://play.gumlet.io" + p;
         }
-        else if (/(^|\.)berrycast\.(app|com)$/.test(h)) src = u.href;
+        else if (/(^|\.)berrycast\.(app|com)$/.test(h)) {   /* a share link plays in a frame at <link>/video-player */
+          m = /^\/conversations\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\/?$/i.exec(p);
+          src = m ? "https://" + h + "/conversations/" + m[1] + "/video-player" : u.href;
+        }
         if (src) out.push({ kind: "video", src: src, caption: caption, open: u.href });
         else out.push({ kind: "link", src: u.href, caption: caption, open: u.href });
       });

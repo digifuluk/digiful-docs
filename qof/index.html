@@ -7,7 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <title>Your Quarter Services — Digiful</title>
 <link rel="stylesheet" href="../css/digiful-dark.css?v=20261126a">
-<link rel="stylesheet" href="assets/css/qof.css?v=20261126f">
+<link rel="stylesheet" href="assets/css/qof.css?v=20261130a">
+<link rel="stylesheet" href="../assets/css/ext-info.css?v=20261130a">
 </head>
 <body>
 
@@ -21,69 +22,72 @@
 
   <div class="content">
     <div id="status-bar" class="status loading">⏳ Loading your quarter…</div>
-    <div id="info-bar" class="info-bar" style="display:none"></div>
-    <div class="proto-note" id="proto-note" style="display:none"><strong>How to confirm:</strong> nothing is sent automatically from this page. Create your summary at the bottom, copy it and send it to us in your client portal.</div>
+    <details id="info-bar" class="box box-client" style="display:none" open></details>
+    <div class="proto-note" id="proto-note" style="display:none"></div>
 
     <div id="main" style="display:none">
       <div id="work-box" style="display:none"></div>
 
-      <div class="section-box">
-        <h2 id="p1-title">Part 1: Choose your services</h2>
-        <p class="section-subtitle" id="p1-sub"></p>
-        <div id="toast" class="toast"></div>
+      <details class="box box-p1" id="part1" open>
+        <summary><h2 id="p1-title">Part 1: Choose your services</h2></summary>
+        <div class="box-body">
+          <p class="section-subtitle" id="p1-sub"></p>
+          <div id="toast" class="toast"></div>
 
-        <div id="strat-box" style="display:none">
-          <div class="pick-grid strat-grid">
-            <label class="pick-field"><span class="pick-label">Select strategy</span><select class="pick-select" id="strat-select"></select></label>
+          <div id="strat-box" style="display:none">
+            <div class="s-cards" id="cards-top" role="group" aria-label="Strategies"></div>
             <button type="button" class="link-btn" id="strat-remove" hidden>❌ Remove strategy</button>
-          </div>
-          <div id="strat-detail"></div>
-        </div>
-
-        <div id="svc-box" style="display:none">
-          <div id="svc-rows"></div>
-          <button type="button" class="add-btn" id="add-svc">➕ Add service</button>
-        </div>
-
-        <div id="info-box" class="info-pick" style="display:none">
-          <label class="pick-field"><span class="pick-label">Service information</span><select class="pick-select" id="info-select"></select></label>
-          <div class="svc-hint">Read about a service. This doesn’t add it to your selection.</div>
-          <div id="info-detail" aria-live="polite"></div>
-        </div>
-      </div>
-
-      <div class="section-box" id="part2">
-        <h2>Part 2: Your credits</h2>
-        <p class="section-subtitle">See how your choices fit this quarter's credits, and how a different plan would change it.</p>
-        <div id="part2-empty" class="empty-msg">Choose at least one service above to see your credits.</div>
-        <div id="part2-body" style="display:none">
-          <div class="credit-counter" id="credit-counter"></div>
-
-          <div class="fb-wrap" id="reach" style="display:none"></div>
-
-          <div class="fb-wrap">
-            <details id="plan-fold" class="plan-fold" open>
-              <summary><span class="fold-title">Quarter-by-quarter detail</span><span class="fold-meta">Compare plans</span></summary>
-              <div class="fb-title bare-only">Plan view</div>
-              <div class="fb-cap" id="plan-cap">See how your selection fits each plan.</div>
-              <div class="plan-tabs" id="plan-tabs"></div>
-              <div class="def-caption" id="def-caption"></div>
-              <div id="q-lists"></div>
-              <div class="horizon-note" id="horizon-note" style="display:none"></div>
-            </details>
-            <div class="callout upgrade" id="cc-upgrade"></div>
-            <div class="callout reassure" id="cc-reassure"></div>
+            <div id="strat-detail"></div>
+            <button type="button" class="btn go-p2" data-jump="p2" hidden></button>
           </div>
 
-          <button class="btn" id="summary-btn" type="button">Create my selection summary →</button>
-          <div class="summary-box" id="summary-box"></div>
-        </div>
-      </div>
+          <div id="svc-box" style="display:none">
+            <div id="svc-rows"></div>
+            <button type="button" class="add-btn" id="add-svc">➕ Add service</button>
+          </div>
 
-      <div class="pdf-bar">
-        <button class="btn secondary" id="pdf-btn" type="button">⬇ Save as PDF</button>
-        <div class="svc-hint" id="pdf-hint" hidden>If nothing happens, <a id="open-tab" target="_blank" rel="noopener noreferrer">open this page in its own tab</a> and try again.</div>
-      </div>
+          <div id="info-box" class="info-pick" style="display:none">
+            <label class="pick-field"><span class="pick-label">Service information</span><select class="pick-select" id="info-select"></select></label>
+            <div class="svc-hint">Read about a service. This doesn’t add it to your selection.</div>
+            <div id="info-detail" aria-live="polite"></div>
+          </div>
+
+          <button type="button" class="btn go-p2" data-jump="p2" hidden></button>
+          <div class="s-cards bottom" id="cards-bottom" role="group" aria-label="Strategies" hidden></div>
+        </div>
+      </details>
+
+      <details class="box box-p2" id="part2">
+        <summary><h2 id="p2-title">Part 2: Your credits</h2></summary>
+        <div class="box-body">
+          <p class="section-subtitle">See how your choices fit this quarter's credits, and how a different plan would change it.</p>
+          <div class="s-cards" id="cards-p2" role="group" aria-label="Strategies"></div>
+          <div id="part2-empty" class="empty-msg">Choose at least one service above to see your credits.</div>
+          <div id="part2-body" style="display:none">
+            <div class="credit-counter" id="credit-counter"></div>
+
+            <div class="fb-wrap" id="reach" style="display:none"></div>
+
+            <div class="fb-wrap">
+              <details id="plan-fold" class="plan-fold" open>
+                <summary><span class="fold-title">Quarter-by-quarter detail</span><span class="fold-meta">Compare plans</span></summary>
+                <div class="fb-title bare-only">Plan view</div>
+                <div class="fb-cap" id="plan-cap">See how your selection fits each plan.</div>
+                <div class="plan-tabs" id="plan-tabs"></div>
+                <div class="def-caption" id="def-caption"></div>
+                <div id="q-lists"></div>
+                <div class="horizon-note" id="horizon-note" style="display:none"></div>
+              </details>
+              <div class="callout upgrade" id="cc-upgrade"></div>
+              <div class="callout reassure" id="cc-reassure"></div>
+            </div>
+
+            <button class="btn review" id="review-btn" type="button" data-jump="p1" hidden>↑ Review Pt.1 options again</button>
+            <button class="btn" id="summary-btn" type="button">Create my selection summary →</button>
+            <div class="summary-box" id="summary-box"></div>
+          </div>
+        </div>
+      </details>
     </div>
   </div>
 
@@ -91,7 +95,8 @@
 </div>
 
 <script src="assets/js/config.js?v=20261126f"></script>
-<script src="../reports/assets/js/common.js?v=20261126a"></script>
-<script src="assets/js/qof.js?v=20261126f"></script>
+<script src="../reports/assets/js/common.js?v=20261130a"></script>
+<script src="../assets/js/ext-info.js?v=20261130a"></script>
+<script src="assets/js/qof.js?v=20261130a"></script>
 </body>
 </html>

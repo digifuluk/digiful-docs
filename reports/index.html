@@ -7,6 +7,7 @@
 <title>Your Reports | Digiful</title>
 <link rel="stylesheet" href="../css/digiful-dark.css?v=20261126a">
 <link rel="stylesheet" href="assets/css/report.css?v=20261126a">
+<link rel="stylesheet" href="../assets/css/ext-info.css?v=20261130a">
 </head>
 <body>
 <div class="dummy" id="demoBanner" hidden>DEMO MODE: sample data. Remove <code>?demo=1</code> from the address to use live data.</div>
@@ -38,13 +39,26 @@
 
 <script src="assets/js/config.js"></script>
 <script src="assets/js/demo-data.js"></script>
-<script src="assets/js/common.js?v=20261126a"></script>
+<script src="assets/js/common.js?v=20261130a"></script>
+<script src="../assets/js/ext-info.js?v=20261130a"></script>
 <script>
 (function () {
   var R = window.Reports, el = R.el;
   if (R.isDemo) document.getElementById("demoBanner").hidden = false;
   var list = document.getElementById("list"), yearSel = document.getElementById("yearSel"), qSel = document.getElementById("qSel");
-  var rows = [], qsum = {};
+  var rows = [], qsum = {}, extras = null;
+
+  /* optional "more information" buttons on quarter headings (videos, mockups, notes); the page works without them */
+  function decorate(d) {
+    if (extras) window.ExtInfo.decorateQuarter(d, extras.forQuarter(d.id.slice(2)), d.getAttribute("data-label"));
+  }
+  function loadExtras() {
+    var cr = R.creds && R.creds(), cfg = window.REPORTS_CONFIG || {};
+    if (R.isDemo || !window.ExtInfo || !cr) return;
+    window.ExtInfo.load({ url: cfg.supabaseUrl, key: cfg.supabaseKey, clientId: cr.c, authKey: cr.k }).then(function (s) {
+      extras = s; Array.prototype.forEach.call(list.querySelectorAll("details.qgroup"), decorate);
+    });
+  }
 
   function fail(err) {
     list.textContent = "";
@@ -69,6 +83,7 @@
     if (wantQ && /^Q[1-4]$/.test(wantQ)) qSel.value = wantQ;
     yearSel.disabled = qSel.disabled = false;
     render();
+    loadExtras();
     R.track("page_view", null, { page: "index" });
   }).catch(fail);
 
@@ -171,7 +186,7 @@
     });
     var anchorShown = anchor && byKey[anchor];
     groups.forEach(function (g, i) {
-      var d = el("details", "qgroup"); d.id = "q-" + g.Q.key;
+      var d = el("details", "qgroup"); d.id = "q-" + g.Q.key; d.setAttribute("data-label", g.Q.label);
       d.open = anchorShown ? (g.Q.key === anchor) : (i === 0);   /* back link opens its own quarter; otherwise the newest */
       var s = el("summary");
       s.appendChild(el("h2", null, g.Q.label)); s.appendChild(el("span", "range", g.Q.range));
@@ -224,6 +239,7 @@
       d.appendChild(body);
       if (qsum[g.Q.key]) d.appendChild(quarterBoxes(qsum[g.Q.key]));
       list.appendChild(d);
+      decorate(d);
     });
     if (anchorShown) {
       var target = document.getElementById("q-" + anchor);
