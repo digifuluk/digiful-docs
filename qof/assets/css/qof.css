@@ -35,8 +35,6 @@ html { color-scheme: dark; }
 .def-caption.upg { color:var(--amber-ink); }
 .def-caption a { font-weight:700; color:var(--blue-bright); cursor:pointer; text-decoration:underline; margin-left:8px; }
 
-.fb-wrap { margin-top:20px; padding-top:18px; border-top:1px solid var(--line); }
-.fb-title { font-size:14px; font-weight:700; margin-bottom:3px; color:var(--ink); }
 .fb-cap { font-size:12px; color:var(--muted); margin-bottom:10px; }
 .quarter { margin-bottom:15px; }
 .q-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:7px; gap:10px; flex-wrap:wrap; }
@@ -156,8 +154,18 @@ html { color-scheme: dark; }
 .fold-body { padding:0 16px 16px; }
 .plan-fold > summary { background:var(--bg); border:1px solid var(--line); border-radius:10px; }
 .plan-fold[open] > summary { margin-bottom:12px; }
-.plan-fold.bare > summary { display:none; }
-.plan-fold:not(.bare) .bare-only { display:none; }
+.plan-fold[hidden], .qn[hidden], .p1-end[hidden] { display:none; }
+/* inner sections: dashed, like "Future work" */
+.fold.inner { margin-top:12px; border-style:dashed; }
+.strat-card .fold.inner:not(.future) { border-color:var(--se); }
+.fold.inner > .fold-body > .strat-items { margin-top:0; }
+.fold-meta.warn { color:var(--amber-ink); }
+/* Pt.2 sections */
+#reach-fold { margin-top:14px; }
+#diff-fold, #plan-fold { margin-top:14px; }
+#diff-fold .callout:first-of-type { margin-top:0; }
+.credit-row.borrowed .v { color:var(--amber-ink); }
+.send-note { margin:8px 0 0; text-align:center; font-size:12.5px; color:var(--muted); }
 
 /* previous quarter work */
 .work-todate { font-size:12.5px; color:var(--muted); margin:0 0 10px; }
@@ -179,7 +187,6 @@ html { color-scheme: dark; }
 .up-flow .chip, .fs-plan .chip { white-space:normal; }
 
 /* future work */
-.future { margin-top:12px; border-style:dashed; }
 .future-note { font-size:12.5px; color:var(--amber-ink); background:var(--amber-bg); border:1px solid var(--amber-ink); border-radius:8px; padding:9px 12px; margin-bottom:10px; line-height:1.45; }
 .future-step { border:1px dashed var(--line); border-radius:10px; background:var(--bg); margin-top:8px; }
 .future-step > summary { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 10px; padding:10px 40px 10px 12px; }
@@ -210,7 +217,8 @@ html { color-scheme: dark; }
 .reach-mark { font-size:12px; font-weight:700; padding:2px 0 7px; border-bottom:3px solid; line-height:1.35; }
 .reach-mark.base { color:var(--blue-bright); border-bottom:3px dashed var(--blue-bright); }
 .reach-mark.high { color:var(--pl-ink); border-color:var(--pl-bd); }
-.qn { margin-top:16px; }
+.reach-mark.later { color:var(--muted); border-bottom:3px dashed var(--line); padding-top:6px; }
+.qn { margin-top:18px; }
 .qn-title { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
 .qn-row { display:grid; grid-template-columns:minmax(0,12em) minmax(0,1fr) auto; gap:4px 10px; align-items:center; font-size:12.5px; margin-bottom:8px; }
 .qn-label { color:var(--ink); font-weight:700; }
@@ -261,8 +269,19 @@ html, body { overflow-anchor:none; }
 .tag-rec { background:#ffd666; border-color:#ffd666; color:#1f1600; }
 .s-cards { display:grid; grid-template-columns:repeat(var(--n,3), minmax(0,1fr)); gap:8px; margin:0 0 6px; }
 .s-cards[hidden] { display:none; }
-.s-cards.bottom { margin-top:18px; }
-.s-card { display:flex; flex-direction:column; background:var(--sc); border:4px solid var(--sc); box-shadow:0 0 0 1px var(--se); border-radius:12px; color:#fff; overflow:hidden; }
+/* end of Pt.1: divider, slim cards, then the confirm button on its own */
+.p1-end { margin-top:20px; padding-top:18px; border-top:1px solid var(--line); }
+.p1-end .pick-label { display:block; margin-bottom:8px; }
+.s-cards.slim .s-pick { min-height:44px; justify-content:center; padding:9px 4px; }
+.p1-confirm { margin-top:26px; padding-top:6px; border-top:1px solid var(--line); }
+/* plan tied to the strategy, at the foot of the main cards */
+.s-plan { display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 4px 10px; background:rgba(0,0,0,.28); border-top:1px solid rgba(255,255,255,.22); text-align:center; line-height:1.3; cursor:pointer; min-height:98px; justify-content:center; }
+.sp-kind { font-size:10px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:#fff; }
+.sp-kind.up { background:var(--pl-bg); color:var(--pl-ink); border:1px solid var(--pl-bd); border-radius:20px; padding:0 8px; }
+.sp-name { font-size:12px; overflow-wrap:anywhere; }
+.sp-cost { font-size:12.5px; font-weight:800; }
+.sp-term { font-size:10.5px; }
+.s-card { display:flex; flex-direction:column; background:var(--sc); border:2px solid var(--sc); box-shadow:0 0 0 1px var(--se); border-radius:12px; color:#fff; overflow:hidden; }
 .s-card.on { border-color:#fff; box-shadow:0 0 0 2px var(--se); }
 .s-pick { flex:1; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:4px; min-height:92px; padding:12px 2px; background:none; border:0; font:inherit; color:inherit; text-align:center; cursor:pointer; }
 .s-ref { font-size:14.5px; font-weight:800; line-height:1.25; }
@@ -292,6 +311,11 @@ html, body { overflow-anchor:none; }
   .s-ref { font-size:12px; }
   .s-rec { font-size:8px; letter-spacing:0; padding:1px 4px; }
   .s-sel { font-size:9px; letter-spacing:0; padding:2px 5px; }
+  .sp-kind { font-size:9px; letter-spacing:0; }
+  .sp-kind.up { padding:0 4px; }
+  .sp-name { font-size:11px; }
+  .sp-cost { font-size:11.5px; }
+  .sp-term { font-size:9.5px; }
 }
 @media (max-width:640px) {
   .box > summary { padding-left:14px; }

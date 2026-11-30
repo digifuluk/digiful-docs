@@ -5,7 +5,9 @@
 (function () {
   'use strict';
   var R = window.Reports;
-  var LABELS = { video:'▶ Video', image:'🖼 Mockup', text:'ⓘ Info' };
+  var LABELS = { video:'Video', image:'Mockup', text:'Info' };
+  /* ▶️ video, ℹ️ text, 🔍 images and anything else. The page adds the icon, so labels are typed without one */
+  var ICONS = { video:'▶️', text:'ℹ️' };
   var byId = {}, dlg = null;
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
@@ -56,8 +58,8 @@
   /* ---- buttons ---- */
   function button(item, context, cls) {
     byId[item.ext_info_id] = item;
-    var label = item.button_label || LABELS[item.kind];
-    var b = el('button', 'xi-btn' + (cls ? ' ' + cls : ''), label);
+    var label = String(item.button_label || '').replace(/^[\p{Extended_Pictographic}\u24D8\uFE0F\s]+/u, '') || LABELS[item.kind];
+    var b = el('button', 'xi-btn' + (cls ? ' ' + cls : ''), (ICONS[item.kind] || '🔍') + ' ' + label);
     b.type = 'button';
     b.setAttribute('data-xi', item.ext_info_id);
     b.setAttribute('data-xi-context', context || '');

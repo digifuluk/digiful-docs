@@ -83,8 +83,8 @@ function xi(id, kind, label, title, url, body, quarter, service, global){
   return {ext_info_id:id, kind:kind, button_label:label, title:title, url:url, body:body, quarter_id:quarter, service_id:service, is_global:!!global, sort_order:id}; }
 var DEMO_VIDEO='../assets/demo/walkthrough.html', DEMO_IMAGE='../assets/demo/mockup.svg';
 var DEMO_EXT = [
-  xi(1,'video','▶ Overview','Quarter walkthrough',DEMO_VIDEO,null,10,null),
-  xi(2,'image','🖼 Highlights','Quarter highlights',DEMO_IMAGE,null,10,null),
+  xi(1,'video','Overview','Quarter walkthrough',DEMO_VIDEO,null,10,null),
+  xi(2,'image','Highlights','Quarter highlights',DEMO_IMAGE,null,10,null),
   xi(3,'video',null,'Tracking walkthrough',DEMO_VIDEO,null,10,4),
   xi(4,'text',null,'What this covers',null,'We install your email platform, tidy your contact list and check that sending works.\n\nThis note shows for every client who sees this service.',null,18,true),
   xi(5,'image',null,'Data model mockup',DEMO_IMAGE,'An example of how the pieces could connect.',11,30),
@@ -95,6 +95,8 @@ function fixtureFor(){
   var f = JSON.parse(JSON.stringify(FIXTURE)), mode = params.get('fixture');
   if (mode === 'closed') return {status:'error', code:'no_live_form', last_confirmed:f.last_confirmed, client:f.client};
   if (mode === 'pick') f.form.allow_service_pick = true;
+  /* &borrow=1: last quarter's revision work borrowed credits from this one (rare) */
+  if (params.get('borrow') === '1'){ f.credits.borrowed_credits = 50; f.credits.reserved_credits = 50; f.credits.available_credits -= 50; }
   if (mode === 'plain'){ f.form.allow_service_pick = true; f.strategies = []; f.work_summary = null; }
   return f;
 }
@@ -195,6 +197,7 @@ function toContract(p, meta){
     plans:plans,
     credits:{ allowance:Number(cr.allowance_credits||0), bonus:Number(cr.bonus_credits||0), refund:Number(cr.refund_credits||0),
               adjustment:Number(cr.adjustment_credits||0), committed:Number(cr.spent_credits||0)+Number(cr.reserved_credits||0),
+              borrowed:Number(cr.borrowed_credits||0),   // part of committed: taken by last quarter's revision work
               available:Number(cr.available_credits||0), projected:!!cr.allowance_projected },
     bonuses:(p.bonuses||[]).map(function(b){ return {type:b.type, credits:Number(b.credits)}; }),
     catalogue:catalogue, options:options, byKey:byKey, usingProposals:usingProposals, strategies:strategies,
@@ -220,6 +223,7 @@ function uplift(){ var st=strategy(); return st ? st.uplift : null; }
 function explorePlan(){
   var u=uplift();
   if (u) return upliftOff ? curPlan() : u.plan;
+  if (strategy()) return curPlan();
   return C.plans.filter(function(p){return p.id===planId;})[0] || curPlan();
 }
 /* clients forget plan names, so lead with the number: P2_MOMENTUM -> "Plan 2: Momentum". Codes without a number show the name only. */
@@ -332,8 +336,8 @@ function renderInfo(){
   var has=C.strategies.length>0;
   var pn=$('proto-note'); pn.style.display='';
   pn.innerHTML='<strong>How to confirm:</strong> '+(has
-    ? 'view the options in Pt.1, select your best fit in Pt.2, then create your summary and send it to us in your client portal or on WhatsApp.'
-    : 'nothing is sent automatically from this page. Create your summary in Pt.2, copy it and send it to us in your client portal or on WhatsApp.');
+    ? 'view the options in Pt.1, select your best fit in Pt.2, then create your order and send it to us in your client portal or on WhatsApp.'
+    : 'nothing is sent automatically from this page. Create your order in Pt.2, copy it and send it to us in your client portal or on WhatsApp.');
   var intro=['This form shows your quarter strategies for comparison.'];
   if (C.work) intro.push('You can also view a summary of your last quarter’s work.');
   if (C.strategies.some(function(s){return s.recommended;})) intro.push('Our recommended strategy is marked with a star ⭐.');
@@ -390,17 +394,26 @@ function renderWork(){
 /* ── strategies ── */
 /* one card set per place; all are built once and kept in step by updateCards() */
 var CARD_SETS=['cards-top','cards-p2','cards-bottom'];
+/* the plan tied to a strategy, shown at the foot of the main cards */
+function cardPlanHtml(s){
+  var u=s.uplift, p=u ? u.plan : curPlan();
+  var kind=u ? '<span class="sp-kind up">⬆ Upgrade</span>' : '<span class="sp-kind">Standard plan</span>';
+  return '<div class="s-plan" data-pick="'+s.id+'">'+kind+'<span class="sp-name">'+esc(planShort(p))+'</span>'+
+    (p.costGBP!=null?'<span class="sp-cost">'+fmtGBP(p.costGBP)+'/month</span>':'')+
+    (u && !u.ongoing?'<span class="sp-term">This quarter only</span>':'')+'</div>';
+}
 function buildCards(){
   CARD_SETS.forEach(function(id){
-    var box=$(id), p2=id==='cards-p2';
+    var box=$(id), p2=id==='cards-p2', slim=id==='cards-bottom';
     box.style.setProperty('--n', Math.min(Math.max(C.strategies.length,1),3));
     box.innerHTML=C.strategies.map(function(s,i){
       return '<div class="s-card c'+(i%3)+'" data-card="'+s.id+'"><button type="button" class="s-pick" data-pick="'+s.id+'" aria-pressed="false">'+
         '<span class="s-ref">'+(s.recommended?'⭐ ':'')+esc(s.ref)+'</span>'+
-        (s.name && s.name!==s.ref?'<span class="s-name">'+esc(s.name)+'</span>':'')+
-        (s.recommended?'<span class="s-rec">Recommended</span>':'')+
+        (!slim && s.name && s.name!==s.ref?'<span class="s-name">'+esc(s.name)+'</span>':'')+
+        (!slim && s.recommended?'<span class="s-rec">Recommended</span>':'')+
         (p2?'<span class="s-sel">✓ Selected</span>':'')+'</button>'+
-        (p2?'<button type="button" class="s-view" data-view="'+s.id+'" aria-label="View details of '+esc(s.ref)+'">View details</button>':'')+'</div>';
+        (p2?'<button type="button" class="s-view" data-view="'+s.id+'" aria-label="View details of '+esc(s.ref)+'">View details</button>':'')+
+        (slim?'':cardPlanHtml(s))+'</div>';
     }).join('');
     if (!C.strategies.length) box.hidden=true;
   });
@@ -412,9 +425,9 @@ function updateCards(){
     c.classList.toggle('on', on);
     c.querySelector('.s-pick').setAttribute('aria-pressed', on?'true':'false');
   });
-  $('cards-bottom').hidden=!st;
+  $('p1-end').hidden=!st;
   $('p2-title').textContent = st ? 'Part 2: Confirm '+st.ref : 'Part 2: Your credits';
-  Array.prototype.forEach.call(document.querySelectorAll('.go-p2'), function(b){ b.hidden=!st; b.textContent=st?'Confirm '+st.ref+' in Pt.2':''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.go-p2'), function(b){ b.textContent=st?'Confirm '+st.ref+' in Pt.2':''; });
   $('review-btn').hidden=!C.strategies.length;
 }
 function itemHtml(opt, side, warn, quarterId){
@@ -437,10 +450,11 @@ function renderStrat(){
   $('strat-remove').hidden = !(stratId && C.allowPick);
   var st=strategy(), d=$('strat-detail');
   if (!st){ d.innerHTML=''; return; }
-  var sel=selection(), credits=0, bonus=0;
+  var sel=selection(), credits=0, bonus=0, blocked=false;
   var list=st.items.map(function(i){
     credits+=i.opt.credits; bonus+=i.opt.bonus;
     var ps=prereqState(i.opt, sel), warn=ps.ok?'':'<div class="svc-hint warn">Needs <strong>'+esc(svcName(needs(i.opt).req))+'</strong> first.</div>';
+    if (!ps.ok) blocked=true;
     return itemHtml(i.opt, i.month!=null?'<span class="si-month">Start: '+esc(monthShort(i.month))+'</span>':'', warn, C.quarter.id);
   }).join('');
   /* keep the future block as the client left it when the same strategy is redrawn */
@@ -449,7 +463,8 @@ function renderStrat(){
     (st.desc?'<p class="strat-desc">'+esc(st.desc)+'</p>':'')+
     whyHtml(st.outcome)+
     prioHtml(st)+
-    '<div class="strat-items">'+list+'</div>'+
+    '<details class="fold inner" id="services-block" data-fold="s'+st.id+'"><summary><span class="fold-title">Strategy Services</span>'+
+    (blocked?'<span class="fold-meta warn">⚠ A service here needs an earlier one first</span>':'')+'</summary><div class="fold-body"><div class="strat-items">'+list+'</div></div></details>'+
     '<div class="strat-total"><span>Strategy total</span><span class="cc">'+credits+' cr'+(bonus?' · includes 🎁 +'+bonus+' bonus credits':'')+'</span></div></div>'+
     planCard(st)+futureHtml(st);
   Array.prototype.forEach.call(d.querySelectorAll('details[data-fold]'), function(x){ var k=x.getAttribute('data-fold'); if (k in open) x.open=open[k]; });
@@ -495,7 +510,7 @@ function futureHtml(st){
       '<div class="strat-items">'+f.items.map(function(o){ return itemHtml(o,''); }).join('')+'</div>'+
       '<div class="fs-plan"><span>Plan needed</span>'+(f.plan?planChip(f.plan):'<strong>To be agreed</strong>')+'</div></div></details>';
   }).join('');
-  return '<details class="fold future" id="future-block" data-fold="f'+st.id+'"><summary><span class="fold-title">Future work aligned with this strategy</span>'+
+  return '<details class="fold inner future" id="future-block" data-fold="f'+st.id+'"><summary><span class="fold-title">Future work aligned with this strategy</span>'+
     '<span class="fold-meta">Optional to view · not part of your selection</span></summary><div class="fold-body"><p class="future-note">'+esc(FUTURE_NOTE)+'</p>'+steps+'</div></details>';
 }
 
@@ -557,7 +572,7 @@ function renderPart2(){
   var sel=selection(), has=sel.length>0;
   $('part2-empty').style.display = has?'none':'';
   $('part2-body').style.display = has?'':'none';
-  if (!has){ shownReach=null; return; }
+  if (!has){ shownFor=undefined; return; }
 
   var plan=explorePlan(), cur=curPlan(), packed=pack(sel, plan), q1=packed[0];
   var allowance = C.credits.allowance + (plan.quarterCap - cur.quarterCap);
@@ -567,59 +582,64 @@ function renderPart2(){
        '<div class="credit-row uplift"><span> ↳ One-quarter uplift to '+esc(planShort(plan))+'</span><span class="v">'+plus(allowance-C.credits.allowance)+'</span></div>';
   } else cc='<div class="credit-row"><span>This quarter’s plan credits'+(plan.current?'':' on '+esc(planShort(plan)))+(C.credits.projected&&plan.current?' (scheduled)':'')+'</span><span class="v">'+allowance+' cr</span></div>';
   var listed=0;
-  C.bonuses.forEach(function(b){ listed+=b.credits; cc+='<div class="credit-row green"><span> ↳ '+esc(BONUS_LABEL[b.type]||'Bonus credits')+'</span><span class="v">'+plus(b.credits)+'</span></div>'; });
-  if (C.credits.bonus-listed!==0) cc+='<div class="credit-row green"><span> ↳ Other bonus credits</span><span class="v">'+plus(C.credits.bonus-listed)+'</span></div>';
+  C.bonuses.forEach(function(b){ listed+=b.credits; cc+='<div class="credit-row green"><span> ↳ 🎁 '+esc(BONUS_LABEL[b.type]||'Bonus credits')+'</span><span class="v">'+plus(b.credits)+'</span></div>'; });
+  if (C.credits.bonus-listed!==0) cc+='<div class="credit-row green"><span> ↳ 🎁 Other bonus credits</span><span class="v">'+plus(C.credits.bonus-listed)+'</span></div>';
   var adj=C.credits.refund+C.credits.adjustment;
   if (adj) cc+='<div class="credit-row muted"><span> ↳ Refunds &amp; adjustments</span><span class="v">'+plus(adj)+'</span></div>';
-  if (C.credits.committed>0) cc+='<div class="credit-row muted"><span> ↳ Already booked this quarter</span><span class="v">−'+C.credits.committed+'</span></div>';
-  if (!plan.current && plan.upBonus>0) cc+='<div class="credit-row green"><span> ↳ One-time upgrade bonus</span><span class="v">+'+plan.upBonus+'</span></div>';
-  if (q1.bonus>0) cc+='<div class="credit-row green"><span> ↳ Service-specific bonus (your choices)</span><span class="v">+'+q1.bonus+'</span></div>';
+  var booked=C.credits.committed-C.credits.borrowed;
+  if (booked>0) cc+='<div class="credit-row muted"><span> ↳ Already booked this quarter</span><span class="v">−'+booked+'</span></div>';
+  if (C.credits.borrowed>0) cc+='<div class="credit-row borrowed"><span> ↳ ➖ Borrowed for last quarter’s revision work</span><span class="v">−'+C.credits.borrowed+'</span></div>';
+  if (!plan.current && plan.upBonus>0) cc+='<div class="credit-row green"><span> ↳ 🎁 One-time upgrade bonus</span><span class="v">+'+plan.upBonus+'</span></div>';
+  if (q1.bonus>0) cc+='<div class="credit-row green"><span> ↳ 🎁 Service-specific bonus (your choices)</span><span class="v">+'+q1.bonus+'</span></div>';
   var total=q1.cap+q1.bonus;
   cc+='<div class="credit-row"><span>Selected for this quarter</span><span class="v">'+q1.used+' cr</span></div>'+
       '<div class="credit-row total"><span>Credits left this quarter</span><span class="v">'+(total-q1.used)+' cr</span></div>';
   $('credit-counter').innerHTML=cc;
 
+  renderFolds();
   renderReach(sel);
   renderPlanView(packed, plan);
 }
 
-/* ── "how far each plan reaches": the same services in the same order, marked where each plan stops this quarter ── */
-var shownReach=null;
-function reachData(sel){
-  var st=strategy(); if (!st) return null;
-  var base=curPlan();
-  var high=st.uplift ? st.uplift.plan : C.plans.filter(function(p){ return !p.current && p.quarterCap>base.quarterCap; })[0];
-  if (!high) return null;
-  var b=pack(sel, base), h=pack(sel, high);
-  if (b.length<2) return null;                       // everything already fits the standard plan: nothing to compare
-  return {base:base, high:high, baseN:b[0].items.length, highN:h[0].items.length, baseQ:b.length, highQ:h.length};
+/* ── Pt.2 sections ── */
+/* plans are compared when the strategy proposes an upgrade, or when services are picked by hand */
+function comparing(){ return !strategy() || !!uplift(); }
+var shownFor;                                        // folds start closed for each newly chosen strategy
+function renderFolds(){
+  var key=String(stratId);
+  if (key!==shownFor){ ['reach-fold','diff-fold','plan-fold'].forEach(function(id){ $(id).open=false; }); shownFor=key; }
+  $('plan-fold').hidden=!comparing();
 }
+
+/* the same services in the same order. With an upgrade on offer: where each plan stops this quarter, plus quarters needed.
+   Otherwise: simply what the strategy contains (and anything that moves to a later quarter). */
 function renderReach(sel){
-  var box=$('reach'), fold=$('plan-fold'), r=reachData(sel), key=r?String(stratId):'';
-  if (key!==shownReach){ fold.open=!r; shownReach=key; }     // quarter-by-quarter detail starts closed when the reach view tells the story
-  fold.classList.toggle('bare', !r);
-  if (!r){ box.style.display='none'; box.innerHTML=''; return; }
+  var st=strategy(), u=uplift(), box=$('reach'), qn=$('qn'), base=curPlan(), b=pack(sel, base), baseN=b[0].items.length;
+  var high=u ? u.plan : null, h=high ? pack(sel, high) : null, highN=h ? h[0].items.length : baseN;
   function marker(cls, plan, count){
     var txt = count===0 ? 'nothing fits this quarter' : count===sel.length ? 'completes all '+count+' this quarter' : 'reaches here this quarter';
     return '<li class="reach-mark '+cls+'">'+esc(planShort(plan))+' '+txt+'</li>';
   }
+  $('reach-title').textContent = u ? 'How far each plan reaches' : st ? 'What your strategy contains' : 'What your selection contains';
   /* a quarter always takes services from the top of the list (see pack), so each plan's reach is a simple cut-off */
   var html='';
-  if (r.baseN===0) html+=marker('base', r.base, 0);
-  if (r.highN===0) html+=marker('high', r.high, 0);
+  if (u && baseN===0) html+=marker('base', base, 0);
+  if (u && highN===0) html+=marker('high', high, 0);
   sel.forEach(function(it,i){
-    var zone = i<r.baseN ? 'in-base' : i<r.highN ? 'in-high' : 'beyond';
+    var zone = i<baseN ? 'in-base' : i<highN ? 'in-high' : 'beyond';
+    if (!u && i===baseN) html+='<li class="reach-mark later">The services below move to a later quarter</li>';
     html+='<li class="reach-row '+zone+'"><span class="rn">'+(i+1)+'</span><span class="rname">'+esc(it.opt.name)+'</span><span class="cc">'+it.opt.credits+' cr</span></li>';
-    if (i+1===r.baseN) html+=marker('base', r.base, r.baseN);
-    if (i+1===r.highN) html+=marker('high', r.high, r.highN);
+    if (u && i+1===baseN) html+=marker('base', base, baseN);
+    if (u && i+1===highN) html+=marker('high', high, highN);
   });
-  var max=Math.max(r.baseQ, r.highQ);
+  box.innerHTML=(u?'<div class="fb-cap">The same services in the same order, showing where each plan gets to this quarter.</div>':'')+'<ol class="reach-list">'+html+'</ol>';
+  qn.hidden=!u;
+  if (!u){ qn.innerHTML=''; return; }
+  var max=Math.max(b.length, h.length);
   function bar(cls, plan, q){
     return '<div class="qn-row '+cls+'"><span class="qn-label">'+esc(planShort(plan))+'</span><span class="qn-track"><span class="qn-bar" style="width:'+Math.round(q/max*100)+'%"></span></span><span class="qn-val">'+q+' quarter'+(q!==1?'s':'')+'</span></div>';
   }
-  box.style.display='';
-  box.innerHTML='<div class="fb-title">How far each plan reaches</div><div class="fb-cap">The same services in the same order, showing where each plan gets to this quarter.</div>'+
-    '<ol class="reach-list">'+html+'</ol><div class="qn"><div class="qn-title">Quarters needed</div>'+bar('base', r.base, r.baseQ)+bar('high', r.high, r.highQ)+'</div>';
+  qn.innerHTML='<div class="qn-title">Quarters needed</div>'+bar('base', base, b.length)+bar('high', high, h.length);
 }
 
 function renderPlanView(packed, plan){
@@ -668,15 +688,24 @@ function renderPlanView(packed, plan){
       (onOn?' Later quarters are shown on '+esc(planShort(plan))+', as this plan is ongoing.':'');
   } else hn.style.display='none';
 
-  var up=$('cc-upgrade'), re=$('cc-reassure'), sel=selection();
+  renderDiff(u ? u.plan : plan, base);
+}
+/* "Plan difference overview": for a strategy it always describes the upgrade on offer, whichever plan tab is open below */
+function renderDiff(plan, base){
+  var u=uplift(), onUp=!!plan.oneQuarter, onOn=!!plan.ongoing, sel=selection(), packed=pack(sel, plan);
+  var up=$('cc-upgrade'), re=$('cc-reassure');
   var basePacked=pack(sel, base);
+  up.className='callout upgrade'; re.className='callout reassure';
+  if (comparing()) diffCallouts();
+  $('diff-fold').hidden = !(up.classList.contains('show') || re.classList.contains('show'));
+  function diffCallouts(){
   var P=esc(planShort(plan)), B=esc(planShort(base));
   function names(list){ return list.map(function(g){return esc(g.opt.name);}).join(', '); }
   if (onOn){
     var had=keysOf(basePacked[0]), more=packed[0].items.filter(function(i){return !had[i.opt.key];});
     var ol = more.length ? '<li>This quarter you’d also reach: <strong>'+names(more)+'</strong></li>'
                          : '<li>Everything here also fits this quarter on '+B+'.</li>';
-    if (plan.upBonus>0) ol+='<li>Includes a one-time <strong>'+plan.upBonus+' credit</strong> upgrade bonus.</li>';
+    if (plan.upBonus>0) ol+='<li>🎁 Includes a one-time <strong>'+plan.upBonus+' credit</strong> upgrade bonus.</li>';
     if (basePacked.length>packed.length) ol+='<li>The work completes in '+packed.length+' quarter'+(packed.length!==1?'s':'')+' instead of '+basePacked.length+'.</li>';
     if (strategy().notice) ol+='<li>'+esc(strategy().notice)+'</li>';
     up.className='callout upgrade uplift show';
@@ -706,7 +735,7 @@ function renderPlanView(packed, plan){
     var li='';
     if (gained.length) li+='<li>This quarter you’d also reach: <strong>'+names(gained)+'</strong></li>';
     else li+='<li>Everything you’ve chosen already fits this quarter on '+B+'.</li>';
-    if (plan.upBonus>0) li+='<li>Includes a one-time <strong>'+plan.upBonus+' credit</strong> upgrade bonus.</li>';
+    if (plan.upBonus>0) li+='<li>🎁 Includes a one-time <strong>'+plan.upBonus+' credit</strong> upgrade bonus.</li>';
     if (basePacked.length>packed.length) li+='<li>The rest completes in '+packed.length+' quarter'+(packed.length!==1?'s':'')+' instead of '+basePacked.length+'.</li>';
     up.className='callout upgrade show';
     up.innerHTML='<div class="head">On '+P+'</div><div class="big">'+fmtGBP(plan.costGBP)+' / month</div><ul>'+li+'</ul>';
@@ -715,6 +744,7 @@ function renderPlanView(packed, plan){
     re.className='callout reassure show';
     re.innerHTML='<div class="head">'+B+' is completely fine</div>The work simply spreads across '+packed.length+' quarters, one confirmed quarter at a time. Upgrading is optional — it buys speed, never access.';
   } else re.className='callout reassure';
+  }
 }
 
 function renderAll(){ renderStrat(); renderRows(); renderPart2(); updateCards(); }
@@ -734,21 +764,22 @@ function buildSummary(){
   if (st) lines.push((/^strategy\b/i.test(st.ref)?'':'Strategy: ')+st.ref+(st.name && st.name!==st.ref?' · '+st.name:''));
   if (C.pricedOn) lines.push('Credits and prices quoted on '+longDate(C.pricedOn));
   lines.push('');
-  lines.push('THIS QUARTER ('+q.used+' of '+total+' credits'+(q.bonus?', incl. '+q.bonus+' service bonus':'')+'):');
+  lines.push('THIS QUARTER ('+q.used+' of '+total+' credits'+(q.bonus?', incl. 🎁 '+q.bonus+' service bonus':'')+'):');
   q.items.forEach(function(i){ lines.push(line(i)); });
   if (!q.items.length) lines.push(' (nothing selected for this quarter)');
+  if (C.credits.borrowed>0) lines.push('➖ '+C.credits.borrowed+' credits already borrowed for last quarter’s revision work');
   if (u && u.ongoing){
     lines.push('');
     lines.push(onOn?'PLAN CHANGE (ongoing):':'ONGOING PLAN OFFERED WITH THIS STRATEGY (not selected):');
     lines.push(' • '+planShort(u.plan)+' from '+longDate(C.quarter.periodStart)+' — '+u.plan.quarterCap+' credits per quarter — '+fmtGBP(u.plan.costGBP)+'/month');
-    if (u.plan.upBonus>0) lines.push(' • One-time upgrade bonus: +'+u.plan.upBonus+' credits');
+    if (u.plan.upBonus>0) lines.push(' • 🎁 One-time upgrade bonus: +'+u.plan.upBonus+' credits');
     if (note) lines.push(' • '+note);
   } else if (u){
     lines.push('');
     lines.push(onUp?'UPLIFT (this quarter only):':'UPLIFT OFFERED WITH THIS STRATEGY (not applied):');
     lines.push(' • '+planShort(curPlan())+' → '+planShort(u.plan)+' for '+C.quarter.qName+' ('+C.quarter.label+')');
     lines.push(' • +'+u.deltaCredits+' plan credits — '+fmtGBP(u.plan.costGBP)+'/month — '+extraCost(u.deltaCost));
-    if (u.plan.upBonus>0) lines.push(' • One-time upgrade bonus: +'+u.plan.upBonus+' credits');
+    if (u.plan.upBonus>0) lines.push(' • 🎁 One-time upgrade bonus: +'+u.plan.upBonus+' credits');
     lines.push(' • Returns to '+planShort(u.revert)+' from '+longDate(u.revert.onDate));
     if (note) lines.push(' • '+note);
   } else if (note){
@@ -770,7 +801,7 @@ function buildSummary(){
 }
 function showSummary(){
   var s=buildSummary(), box=$('summary-box');
-  box.innerHTML='<pre id="sum-text">'+esc(s.text)+'</pre><button class="btn secondary" id="copy-btn" type="button">Copy summary</button>'+
+  box.innerHTML='<pre id="sum-text">'+esc(s.text)+'</pre><button class="btn secondary" id="copy-btn" type="button">Copy order</button>'+
     '<div class="svc-hint" style="margin-top:6px">This isn’t sent automatically. Copy it and send it to us in your client portal or on WhatsApp.</div>'+
     (params.get('debug')==='1'?'<details><summary>Structured data (JSON)</summary><pre>'+esc(JSON.stringify(s.payload,null,2))+'</pre></details>':'');
   box.className='summary-box show';

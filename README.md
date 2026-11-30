@@ -40,7 +40,9 @@ qof/                      Quarter order form (quarter strategies)
 
 Add `&media=one` (a single quarter button) or `&media=none` (no buttons) to compare the "more information" layouts.
 
-Add `&debug=1` to the quarter form to see the structured data behind a selection summary.
+Add `&borrow=1` to preview credits borrowed by last quarter's revision work.
+
+Add `&debug=1` to the quarter form to see the structured data behind an order summary.
 
 ## Making changes
 

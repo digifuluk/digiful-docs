@@ -40,7 +40,7 @@
 <script src="assets/js/config.js"></script>
 <script src="assets/js/demo-data.js"></script>
 <script src="assets/js/common.js?v=20261130a"></script>
-<script src="../assets/js/ext-info.js?v=20261130a"></script>
+<script src="../assets/js/ext-info.js?v=20261130b"></script>
 <script>
 (function () {
   var R = window.Reports, el = R.el;
@@ -133,7 +133,7 @@
     var wrap = el("div", "qboxes");
     wrap.appendChild(toggle("🪙 Credits spend", function (b) {
       b.appendChild(line("🪙 Plan credits per quarter", String(q.plan_credits)));
-      b.appendChild(line("⇢ Borrowing from previous quarter", String(q.borrowed_in_credits)));
+      b.appendChild(line("➖ Borrowing from previous quarter", String(q.borrowed_in_credits)));
       bonusLines(q).forEach(function (x) { b.appendChild(line(x.label, plus(x.credits) + (x.details ? " | " + x.details : ""))); });
       if (Number(q.refund_credits)) b.appendChild(line("Refunded credits", plus(Number(q.refund_credits))));
       if (Number(q.adjustment_credits)) b.appendChild(line("Adjustments", plus(Number(q.adjustment_credits))));

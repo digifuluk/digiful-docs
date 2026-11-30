@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Your Quarter Services — Digiful</title>
 <link rel="stylesheet" href="../css/digiful-dark.css?v=20261126a">
-<link rel="stylesheet" href="assets/css/qof.css?v=20261130a">
+<link rel="stylesheet" href="assets/css/qof.css?v=20261130b">
 <link rel="stylesheet" href="../assets/css/ext-info.css?v=20261130a">
 </head>
 <body>
@@ -38,7 +38,6 @@
             <div class="s-cards" id="cards-top" role="group" aria-label="Strategies"></div>
             <button type="button" class="link-btn" id="strat-remove" hidden>❌ Remove strategy</button>
             <div id="strat-detail"></div>
-            <button type="button" class="btn go-p2" data-jump="p2" hidden></button>
           </div>
 
           <div id="svc-box" style="display:none">
@@ -52,8 +51,11 @@
             <div id="info-detail" aria-live="polite"></div>
           </div>
 
-          <button type="button" class="btn go-p2" data-jump="p2" hidden></button>
-          <div class="s-cards bottom" id="cards-bottom" role="group" aria-label="Strategies" hidden></div>
+          <div id="p1-end" class="p1-end" hidden>
+            <div class="pick-label" id="end-label">View strategy details</div>
+            <div class="s-cards slim" id="cards-bottom" role="group" aria-labelledby="end-label"></div>
+            <div class="p1-confirm"><button type="button" class="btn go-p2" data-jump="p2"></button></div>
+          </div>
         </div>
       </details>
 
@@ -66,24 +68,30 @@
           <div id="part2-body" style="display:none">
             <div class="credit-counter" id="credit-counter"></div>
 
-            <div class="fb-wrap" id="reach" style="display:none"></div>
+            <details class="fold inner" id="reach-fold">
+              <summary><span class="fold-title" id="reach-title">How far each plan reaches</span></summary>
+              <div class="fold-body" id="reach"></div>
+            </details>
+            <div class="qn" id="qn" hidden></div>
 
-            <div class="fb-wrap">
-              <details id="plan-fold" class="plan-fold" open>
-                <summary><span class="fold-title">Quarter-by-quarter detail</span><span class="fold-meta">Compare plans</span></summary>
-                <div class="fb-title bare-only">Plan view</div>
-                <div class="fb-cap" id="plan-cap">See how your selection fits each plan.</div>
-                <div class="plan-tabs" id="plan-tabs"></div>
-                <div class="def-caption" id="def-caption"></div>
-                <div id="q-lists"></div>
-                <div class="horizon-note" id="horizon-note" style="display:none"></div>
-              </details>
+            <details class="plan-fold" id="diff-fold" hidden>
+              <summary><span class="fold-title">Plan difference overview</span><span class="fold-meta">Comparison overview of the 2 plans above</span></summary>
               <div class="callout upgrade" id="cc-upgrade"></div>
               <div class="callout reassure" id="cc-reassure"></div>
-            </div>
+            </details>
+
+            <details class="plan-fold" id="plan-fold">
+              <summary><span class="fold-title">Quarter-by-quarter detail</span><span class="fold-meta">Compare plans</span></summary>
+              <div class="fb-cap" id="plan-cap">See how your selection fits each plan.</div>
+              <div class="plan-tabs" id="plan-tabs"></div>
+              <div class="def-caption" id="def-caption"></div>
+              <div id="q-lists"></div>
+              <div class="horizon-note" id="horizon-note" style="display:none"></div>
+            </details>
 
             <button class="btn review" id="review-btn" type="button" data-jump="p1" hidden>↑ Review Pt.1 options again</button>
-            <button class="btn" id="summary-btn" type="button">Create my selection summary →</button>
+            <button class="btn" id="summary-btn" type="button">✅ Create my order →</button>
+            <p class="send-note">Not confirmed until you send it to us</p>
             <div class="summary-box" id="summary-box"></div>
           </div>
         </div>
@@ -96,7 +104,7 @@
 
 <script src="assets/js/config.js?v=20261126f"></script>
 <script src="../reports/assets/js/common.js?v=20261130a"></script>
-<script src="../assets/js/ext-info.js?v=20261130a"></script>
-<script src="assets/js/qof.js?v=20261130a"></script>
+<script src="../assets/js/ext-info.js?v=20261130b"></script>
+<script src="assets/js/qof.js?v=20261130b"></script>
 </body>
 </html>
