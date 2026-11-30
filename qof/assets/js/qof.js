@@ -335,8 +335,9 @@ function renderInfo(){
   else { sb.className='status demo'; sb.textContent='Demo data (fictional client) — not a live account.'; }
   var has=C.strategies.length>0;
   var pn=$('proto-note'); pn.style.display='';
-  pn.innerHTML='<strong>How to confirm:</strong> '+(has
-    ? 'view the options in Pt.1, select your best fit in Pt.2, then create your order and send it to us in your client portal or on WhatsApp.'
+  pn.innerHTML='<strong>How to confirm:</strong> '+(gated()
+    ? 'Pick an option in Pt.1, then Pt.2 will show and you can confirm your choices.'
+    : has ? 'view the options in Pt.1, select your best fit in Pt.2, then create your order and send it to us in your client portal or on WhatsApp.'
     : 'nothing is sent automatically from this page. Create your order in Pt.2, copy it and send it to us in your client portal or on WhatsApp.');
   var intro=['This form shows your quarter strategies for comparison.'];
   if (C.work) intro.push('You can also view a summary of your last quarter’s work.');
@@ -849,12 +850,12 @@ function wire(){
   $('main').addEventListener('click', function(e){
     var t=e.target.closest ? e.target.closest('[data-pick],[data-view],[data-jump]') : null; if (!t) return;
     var jump=t.getAttribute('data-jump');
-    if (jump==='p2'){ openAndShow('part2', $('part2')); return; }
-    if (jump==='p1'){ openAndShow('part1', $('cards-top')); return; }
-    if (t.hasAttribute('data-view')){ chooseStrategy(Number(t.getAttribute('data-view'))); openAndShow('part1', $('strat-detail')); return; }
+    if (jump==='p2'){ showPart2(); return; }
+    if (jump==='p1'){ openAndShow('part1', $('cards-top')); hidePart2(HIDE_AFTER_SCROLL); return; }
+    if (t.hasAttribute('data-view')){ chooseStrategy(Number(t.getAttribute('data-view'))); openAndShow('part1', $('strat-detail')); hidePart2(HIDE_AFTER_SCROLL); return; }
     var id=Number(t.getAttribute('data-pick')), set=t.closest('.s-cards').id;
     if (set==='cards-p2') keepInPlace($('cards-p2'), function(){ chooseStrategy(id); });
-    else { chooseStrategy(id); scrollToEl(set==='cards-top' ? $('strat-detail') : $('cards-top')); }
+    else { if (id!==stratId) hidePart2(); chooseStrategy(id); scrollToEl(set==='cards-top' ? $('strat-detail') : $('cards-top')); }
   });
   function onPlan(e){
     var t=e.target.closest ? e.target.closest('[data-plan]') : null; if (!t) return;
@@ -877,6 +878,17 @@ function scrollToEl(el){
   el.scrollIntoView({behavior:calm?'auto':'smooth', block:'start'});
 }
 function openAndShow(boxId, target){ $(boxId).open=true; scrollToEl(target); }
+/* Strategy-only forms: Part 2 stays hidden until a strategy is confirmed from Part 1, and closes again on the way back.
+   Forms that allow picking services have no confirm step, so Part 2 stays visible there. */
+var HIDE_AFTER_SCROLL=1000, hideTimer;               // ms: lets the scroll back to Part 1 finish before Part 2 goes
+function gated(){ return C.strategies.length>0 && !C.allowPick; }
+function showPart2(){ clearTimeout(hideTimer); $('part2').hidden=false; openAndShow('part2', $('part2')); }
+function hidePart2(delay){
+  if (!gated()) return;
+  clearTimeout(hideTimer);
+  if (delay) hideTimer=setTimeout(function(){ $('part2').hidden=true; }, delay);
+  else $('part2').hidden=true;
+}
 /* changing strategy in Part 2 changes the height of Part 1 above it: hold the tapped cards still on screen */
 function keepInPlace(el, change){
   var before=el.getBoundingClientRect().top; change();
@@ -896,6 +908,7 @@ document.addEventListener('DOMContentLoaded', function(){
     planId = curPlan().id;
     rows = [{rid:++ridCounter, key:null, month:null}];
     renderInfo(); renderWork(); renderInfoPick(); buildCards(); wire(); renderAll();
+    $('part2').hidden=gated();
     $('main').style.display='';
   }).catch(function(e){
     if (e && e.kind==='link') fail('This page needs your personal link. Please open it from the link we sent you.');

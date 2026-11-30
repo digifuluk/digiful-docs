@@ -233,7 +233,7 @@ html { color-scheme: dark; }
 }
 
 /* ── v6.1: four main containers ── */
-.box { border:1px solid var(--line); border-left-width:4px; border-radius:12px; margin-bottom:16px; }
+.box { border:1px solid var(--line); border-left-width:4px; border-radius:12px; margin-bottom:32px; }
 .box > summary { cursor:pointer; list-style:none; position:relative; min-height:58px; display:flex; flex-direction:column; justify-content:center; padding:15px 46px 15px 18px; }
 .box > summary::-webkit-details-marker { display:none; }
 .box > summary::after { content:"▸"; position:absolute; right:18px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:18px; }
@@ -253,7 +253,7 @@ html { color-scheme: dark; }
 html, body { overflow-anchor:none; }
 
 /* how to confirm: light panel, black text */
-.proto-note { background:#e9ecef; border-color:#e9ecef; color:#000; font-size:13.5px; padding:12px 16px; }
+.proto-note { background:#e9ecef; border-color:#e9ecef; color:#000; font-size:13.5px; padding:12px 16px; margin-bottom:32px; }
 .proto-note strong { color:#000; }
 
 /* strategy colours: dark blue, green and turquoise behind white text; the chosen one also colours its detail panel.
