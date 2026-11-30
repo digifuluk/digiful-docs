@@ -800,10 +800,23 @@ function buildSummary(){
     upgrade_bonus_credits:u.plan.upBonus, reverts_to:u.revert?u.revert.name:null, reverts_on:u.revert?u.revert.onDate:null };
   return {text:lines.join('\n'), payload:payload};
 }
+/* "click to chat" link that opens WhatsApp with the order typed in, ready to send. Emojis are
+   swapped out first because they do not always survive a pre-filled link. */
+function whatsappLink(text){
+  var num=String((window.QOF_CONFIG||{}).WHATSAPP_NUMBER||'').replace(/\D/g,'');
+  if (!num) return '';
+  var plain=text.replace(/➖/g,'-').replace(/🎁 ?/g,'');
+  return 'https://wa.me/'+num+'?text='+encodeURIComponent(plain);
+}
+var CHAT_ICON='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 5v2h10V8H7zm0 4v2h7v-2H7z"/></svg>';
 function showSummary(){
-  var s=buildSummary(), box=$('summary-box');
-  box.innerHTML='<pre id="sum-text">'+esc(s.text)+'</pre><button class="btn secondary" id="copy-btn" type="button">Copy order</button>'+
-    '<div class="svc-hint" style="margin-top:6px">This isn’t sent automatically. Copy it and send it to us in your client portal or on WhatsApp.</div>'+
+  var s=buildSummary(), box=$('summary-box'), wa=whatsappLink(s.text);
+  box.innerHTML='<pre id="sum-text">'+esc(s.text)+'</pre><div class="order-actions">'+
+    (wa?'<a class="btn wa" id="wa-btn" href="'+esc(wa)+'" target="_blank" rel="noopener noreferrer">'+CHAT_ICON+'<span>WhatsApp order</span></a>':'')+
+    '<button class="btn secondary" id="copy-btn" type="button">Copy order</button></div>'+
+    '<div class="svc-hint" style="margin-top:8px">'+(wa
+      ?'This isn’t sent automatically. Tap WhatsApp order and press send in WhatsApp, or copy it into your client portal.'
+      :'This isn’t sent automatically. Copy it and send it to us in your client portal or on WhatsApp.')+'</div>'+
     (params.get('debug')==='1'?'<details><summary>Structured data (JSON)</summary><pre>'+esc(JSON.stringify(s.payload,null,2))+'</pre></details>':'');
   box.className='summary-box show';
   $('copy-btn').addEventListener('click', function(){

@@ -322,3 +322,14 @@ html, body { overflow-anchor:none; }
   .box-body { padding:0 12px 14px; }
   .s-cards { gap:6px; }
 }
+
+/* order actions: WhatsApp (green) beside Copy order */
+.order-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.order-actions .btn { width:auto; margin:0; display:inline-flex; align-items:center; justify-content:center; gap:7px; font-size:14px; padding:10px; white-space:nowrap; }
+.order-actions .btn.wa { flex:3 1 160px; }
+.order-actions .btn.secondary { flex:2 1 100px; }
+.btn.wa { background:#1a7f37; color:#fff; border:1px solid #1a7f37; text-decoration:none; }
+.btn.wa:hover, .btn.wa:visited { color:#fff; text-decoration:none; }
+.btn.wa:hover { background:#116329; border-color:#116329; }
+.btn.wa svg { flex:0 0 auto; }
+

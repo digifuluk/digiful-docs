@@ -4,5 +4,8 @@
 window.QOF_CONFIG = {
   SUPABASE_URL: 'https://aqiyilexnmqhawhlayqd.supabase.co',
   SUPABASE_KEY: 'sb_publishable_YQixr2dy730LWcPyJ2dGCQ_GWpUNjxj',
-  RPC_NAME: 'get_qof_form'
+  RPC_NAME: 'get_qof_form',
+  /* Public business number for the "WhatsApp order" button: digits only, country code first, no +.
+     Leave '' to hide the button. */
+  WHATSAPP_NUMBER: '447365876919'
 };
