@@ -369,13 +369,16 @@ function reportsUrl(w){
   q.set('c', C.clientId); q.set('k', w.reportsKey); q.set('y', w.year);
   return '../reports/index.html?'+q.toString()+'#q-'+w.quarterId;
 }
+/* " (SID 28)" after a service title; the no-break space keeps the number with its label */
+function sidTag(id){ return id==null || id==='' ? '' : ' (SID\u00a0'+esc(id)+')'; }
+
 function renderWork(){
   var box=$('work-box'), w=C.work;
   if (!w){ box.style.display='none'; box.innerHTML=''; return; }
   var total=Number(w.creditsUsed); if (!isFinite(total) || w.creditsUsed===null) total=w.orders.reduce(function(a,o){return a+Math.abs(Number(o.credits)||0);},0);
   var rows=w.orders.map(function(o){
     var m=R.month(o.service_month), x=xiService(o.service_id, w.quarterId, o.title);
-    return '<div class="work-row"><div class="wr-main"><span class="svc-name">'+esc(R.wrapSlashes(o.title))+'</span>'+x.row+
+    return '<div class="work-row"><div class="wr-main"><span class="svc-name">'+esc(R.wrapSlashes(o.title))+sidTag(o.service_id)+'</span>'+x.row+
       '<span class="wr-sub"><span class="stchip '+R.statusClass(o.status)+'">'+esc(R.status(o.status))+'</span>'+(m?'<span>'+esc(m.text)+'</span>':'')+'</span></div>'+
       '<div class="si-side">'+x.head+'<span class="cc">'+Math.abs(Number(o.credits)||0)+' cr</span></div></div>';
   }).join('');
@@ -433,7 +436,7 @@ function updateCards(){
 }
 function itemHtml(opt, side, warn, quarterId){
   var x=xiService(opt.serviceId, quarterId, opt.name);
-  return '<div class="strat-item"><div class="si-main"><span class="svc-name">'+esc(opt.name)+'</span>'+x.row+
+  return '<div class="strat-item"><div class="si-main"><span class="svc-name">'+esc(opt.name)+(quarterId!=null?sidTag(opt.serviceId):'')+'</span>'+x.row+
     '<span class="svc-desc">'+esc(opt.desc||'')+'</span>'+(warn||'')+'</div>'+
     '<div class="si-side">'+x.head+'<span class="cc">'+opt.credits+' cr</span>'+(side||'')+
     (opt.bonus?'<span class="tag tag-now">🎁 +'+opt.bonus+' bonus</span>':'')+'</div></div>';
@@ -680,7 +683,7 @@ function renderPlanView(packed, plan){
     var total=q.cap+q.bonus;
     var held=(qi<last && total-q.used>0) ? ' · '+(total-q.used)+' held for flex & priority support' : '';
     var items=q.items.map(function(it){
-      return '<div class="q-item"><span class="qi-name">'+esc(it.opt.name)+'</span>'+
+      return '<div class="q-item"><span class="qi-name">'+esc(it.opt.name)+(qi===0?sidTag(it.opt.serviceId):'')+'</span>'+
         '<span class="qi-side">'+(qi===0 && it.month!=null?'<span class="si-month">'+esc(monthShort(it.month))+'</span>':'')+
         (it.opt.bonus?'<span class="tag tag-now">🎁 +'+it.opt.bonus+'</span>':'')+'<span class="cc">'+it.opt.credits+' cr</span></span></div>'; }).join('')
       || '<div class="q-item none">Nothing fits this quarter on this plan yet.</div>';
