@@ -23,10 +23,22 @@
     /* keep c, k (and demo) on every internal link so the page stays authenticated */
     link: function (path, extra) {
       var q = new URLSearchParams();
-      ["c", "k", "demo", "notrack"].forEach(function (n) { if (P.get(n)) q.set(n, P.get(n)); });
+      ["c", "k", "demo", "notrack", "from"].forEach(function (n) { if (P.get(n)) q.set(n, P.get(n)); });
       Object.keys(extra || {}).forEach(function (n) { if (extra[n] !== null && extra[n] !== undefined) q.set(n, extra[n]); });
       var s = q.toString();
       return path + (s ? "?" + s : "");
+    },
+
+    /* sticky "Return to the QOF" bar, only for a visitor who followed the link on their own quarter form */
+    returnBar: function () {
+      if (P.get("from") !== "qof") return;
+      var back;
+      try { back = new URL(sessionStorage.getItem("df.qofReturn")); } catch (e) { return; }
+      if (back.origin !== location.origin || !/\/qof\//.test(back.pathname) || back.searchParams.get("c") !== P.get("c")) return;
+      var a = document.createElement("a");
+      a.className = "returnbar"; a.href = back.href; a.textContent = "\u2039 Return to the QOF";
+      document.body.insertBefore(a, document.body.firstChild);
+      document.documentElement.classList.add("has-returnbar");
     },
 
     fmtDate: function (iso) {

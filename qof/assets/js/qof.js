@@ -366,7 +366,7 @@ function xiService(serviceId, quarterId, name){
 /* ── previous quarter work summary (collapsed) ── */
 function reportsUrl(w){
   var q=new URLSearchParams();
-  q.set('c', C.clientId); q.set('k', w.reportsKey); q.set('y', w.year);
+  q.set('c', C.clientId); q.set('k', w.reportsKey); q.set('y', w.year); q.set('from', 'qof');
   return '../reports/index.html?'+q.toString()+'#q-'+w.quarterId;
 }
 /* " (SID 28)" after a service title; the no-break space keeps the number with its label */
@@ -384,7 +384,7 @@ function renderWork(){
   }).join('');
   var label='View full '+esc(w.q)+' reports →';
   var link = C.origin==='demo' ? '<button type="button" class="btn secondary" id="work-link" disabled>'+label+'</button><div class="svc-hint">The reports button works on a live client link.</div>'
-           : w.reportsKey ? '<a class="btn secondary" id="work-link" target="_blank" rel="noopener noreferrer" href="'+esc(reportsUrl(w))+'">'+label+'</a>' : '';
+           : w.reportsKey ? '<a class="btn secondary" id="work-link" rel="noreferrer" href="'+esc(reportsUrl(w))+'">'+label+'</a>' : '';
   /* "to date" only while something in the list is not yet marked Completed */
   var done=w.orders.filter(function(o){ return o.status==='Completed'; }).length;
   var toDate=done<w.orders.length ? '<p class="work-todate">Work shown to date: '+done+' of '+w.orders.length+' item'+(w.orders.length!==1?'s':'')+' completed.</p>' : '';
@@ -392,6 +392,12 @@ function renderWork(){
   box.innerHTML='<details class="box box-work" id="work-fold"><summary><h2>'+esc(w.q)+' Summary</h2>'+
     '<span class="fold-meta">'+esc(w.label)+' · '+w.orders.length+' item'+(w.orders.length!==1?'s':'')+' · '+total.toLocaleString('en-GB')+' credits</span></summary>'+
     '<div class="box-body">'+toDate+'<div class="work-list">'+rows+'</div>'+link+'</div></details>';
+  /* the reports open in the same frame; remember this form so they can offer a way back */
+  var go=$('work-link');
+  if (go && go.tagName==='A') go.addEventListener('click', function(){
+    try{ sessionStorage.setItem('df.qofReturn', location.href); }
+    catch(e){ go.target='_blank'; }   /* the way back cannot be saved: open a new tab, as before */
+  });
   if (XI) window.ExtInfo.decorateQuarter($('work-fold'), XI.forQuarter(w.quarterId), w.q+' '+w.year+' ('+w.label+')', box.querySelector('.box-body'));
 }
 

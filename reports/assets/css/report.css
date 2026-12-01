@@ -16,6 +16,12 @@
 .navlink[hidden]{display:none}   /* display:inline-flex above would otherwise override the hidden attribute (first/last report in a quarter showed a dead button) */
 .navlink small{display:block;font-weight:400;color:var(--muted);font-size:11px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spacer{flex:1}
+/* return bar: only present when the visitor came from the quarter form; the report toolbar sticks below it */
+.returnbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:center;height:48px;background:var(--blue-bg);border-bottom:1px solid var(--blue-bd);color:#fff;font-size:14px;font-weight:700;text-decoration:none}
+.returnbar:hover,.returnbar:focus-visible{text-decoration:underline}
+.has-returnbar .topnav{top:48px}
+.has-returnbar .qgroup{scroll-margin-top:56px}
+@media print{.returnbar{display:none!important}}
 .dl-btn{background:var(--blue);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;min-height:38px}
 .dl-btn:hover{background:#2f81f7}
 
