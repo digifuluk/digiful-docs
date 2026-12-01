@@ -3,6 +3,7 @@
 .xi-btn:hover { background:var(--blue); }
 .xi-btn:focus-visible, .xi-close:focus-visible, .xi-open:focus-visible { outline:2px solid #fff; outline-offset:2px; }
 .xi-row { display:flex; flex-wrap:wrap; justify-content:flex-start; gap:8px; margin:8px 0 4px; }
+.xi-row .xi-btn { white-space:normal; }
 .xi-titlerow { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
 .xi-titlerow > :first-child { min-width:0; }
 .xi-titlerow .xi-btn { flex-shrink:0; }
@@ -52,6 +53,18 @@ html.xi-lock { overflow:hidden; }
 .xi-image.zoom { text-align:left; }
 .xi-image.zoom img { max-width:none; max-height:none; width:220%; cursor:zoom-out; }
 .xi-hint { margin:8px 0 0; font-size:12px; color:var(--muted); }
-.xi-open { display:inline-block; margin-top:10px; min-height:32px; font-size:13px; font-weight:700; color:var(--blue-bright); }
+.xi-open { display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; min-height:44px; margin-top:10px; padding:8px 18px; font-size:13px; text-decoration:none; }
 .xi-text { margin:10px 0 0; font-size:14.5px; line-height:1.6; white-space:pre-line; overflow-wrap:anywhere; color:var(--text); }
 .xi-content > .xi-text:first-child { margin-top:0; }
+/* framed page: tall pop-up, and only the framed page scrolls */
+.xi-dialog.xi-wide { width:95%; height:92vh; height:92dvh; max-height:none; overflow:hidden; overscroll-behavior:contain; }
+.xi-wide .xi-panel { display:flex; flex-direction:column; height:100%; box-sizing:border-box; padding:8px 0; }
+.xi-wide .xi-head { margin-bottom:8px; padding:0 12px; }
+.xi-wide .xi-content { display:flex; flex:1; flex-direction:column; min-height:0; }
+.xi-frame { flex:1; width:100%; min-height:0; border:0; background:#fff; }
+.xi-wide .xi-open, .xi-wide .xi-text { margin:8px 12px 0; }
+.xi-wide .xi-open { align-self:flex-start; min-height:40px; }
+@media (max-width:640px) {   /* phones: full-width pop-up buttons */
+  .xi-content .xi-open { display:flex; width:100%; }
+  .xi-wide .xi-content .xi-open { width:auto; align-self:stretch; }
+}

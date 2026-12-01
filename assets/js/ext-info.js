@@ -1,13 +1,13 @@
 /* Digiful "more information" buttons and overlay. Shared by every page on docs.digiful.io.
-   Data: public.get_ext_info(client id, access key), read only. Items are videos, images or plain text,
+   Data: public.get_ext_info(client id, access key), read only. Items are videos, images, web links, framed pages or plain text,
    attached to a quarter, to a service within a quarter, or to a service for everyone.
    Needs window.Reports (reports/assets/js/common.js) first: the allow-listed video embeds live there. */
 (function () {
   'use strict';
   var R = window.Reports;
-  var LABELS = { video:'Video', image:'Mockup', text:'Info' };
-  /* ▶️ video, ℹ️ text, 🔍 images and anything else. The page adds the icon, so labels are typed without one */
-  var ICONS = { video:'▶️', text:'ℹ️' };
+  var LABELS = { video:'Video', image:'Mockup', text:'Info', link:'Link', iframe:'Preview' };
+  /* ▶️ video, ℹ️ text, ↗️ link, 🔍 images, framed pages and anything else. The page adds the icon, so labels are typed without one */
+  var ICONS = { video:'▶️', text:'ℹ️', link:'↗️' };
   var byId = {}, dlg = null;
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
@@ -86,7 +86,7 @@
     if (list.length === 1) { host.appendChild(button(list[0], context, 'xi-head-btn')); return; }
     var r = row(list, context, 'xi-row-quarter');
     if (body) body.insertBefore(r, body.firstChild); else details.insertBefore(r, summary.nextSibling);
-    var more = el('button', 'xi-btn xi-head-btn xi-more', 'More details');
+    var more = el('button', 'xi-btn xi-head-btn xi-more', '➕ Details');
     more.type = 'button';
     more.setAttribute('aria-label', 'More details: ' + (context || ''));
     more.addEventListener('click', function () {
@@ -117,7 +117,7 @@
   }
   function tidy() { dlg.querySelector('.xi-content').textContent = ''; document.documentElement.classList.remove('xi-lock'); }  /* emptying stops any video */
   function close() { if (!dlg) return; if (dlg.close) dlg.close(); else { dlg.removeAttribute('open'); } tidy(); }
-  function newTab(href, text, cls) { var a = el('a', cls, text); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; }
+  function newTab(href, text, cls) { var a = el('a', 'xi-btn ' + cls, '↗️ ' + text); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; }
 
   function fill(box, item) {
     var m = item.kind === 'text' ? null : mediaUrl(item.url);
@@ -125,10 +125,10 @@
       var wrap = el('div', 'xi-image'), img = el('img');
       img.referrerPolicy = 'no-referrer'; img.alt = item.title || 'Mockup'; img.src = m.href;
       img.addEventListener('click', function () { wrap.classList.toggle('zoom'); });
-      img.addEventListener('error', function () { wrap.textContent = 'This image couldn’t be loaded here. Use the link below.'; });
+      img.addEventListener('error', function () { wrap.textContent = 'This image couldn’t be loaded here. Use the button below.'; });
       wrap.appendChild(img); box.appendChild(wrap);
       box.appendChild(el('p', 'xi-hint', 'Tap the image to zoom.'));
-      box.appendChild(newTab(m.href, 'Open image in a new tab ↗', 'xi-open'));
+      box.appendChild(newTab(m.href, 'Open image in a new tab', 'xi-open'));
     } else if (item.kind === 'video') {
       if (m.demo) {
         var demo = el('div', 'videoWrapper'), f = el('iframe'); f.src = m.href; f.title = item.title || 'Demo video';
@@ -142,7 +142,15 @@
       }
       var open = box.querySelector('figcaption');
       if (open) open.parentNode.removeChild(open);
-      box.appendChild(newTab(m.href, 'Open video in a new tab ↗', 'xi-open'));
+      box.appendChild(newTab(m.href, 'Open video in a new tab', 'xi-open'));
+    } else if (item.kind === 'iframe') {
+      var fr = el('iframe', 'xi-frame'); fr.title = item.title || 'Preview'; fr.referrerPolicy = 'no-referrer';
+      fr.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
+      fr.src = m.href; box.appendChild(fr);
+      /* some sites refuse to be framed and the page can't detect it, so the link is always offered */
+      box.appendChild(newTab(m.href, 'Open in a new tab', 'xi-open'));
+    } else if (item.kind === 'link') {
+      box.appendChild(newTab(m.href, 'Open in a new tab', 'xi-open'));
     }
     if (item.body) box.appendChild(el('p', 'xi-text', item.body));
   }
@@ -151,6 +159,7 @@
     d.querySelector('#xi-title').textContent = title;
     d.querySelector('.xi-context').textContent = context && context !== title ? context : '';
     box.textContent = '';
+    d.classList.toggle('xi-wide', item.kind === 'iframe');
     fill(box, item);
     document.documentElement.classList.add('xi-lock');
     if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', '');
