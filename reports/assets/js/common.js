@@ -136,6 +136,7 @@
     bonusTitle: function (b) {
       if (b.type === "EARLY_ADOPTER") return "\uD83C\uDF81 Early Adopter Bonus" + (b.month_no && b.month_of ? " (Month " + b.month_no + " of " + b.month_of + ")" : "");
       if (b.type === "SERVICE_SPECIFIC") return "\uD83C\uDF81 Service Specific Bonus";
+      if (b.type === "GOODWILL") return "\uD83C\uDF81 Goodwill Bonus";
       return "\uD83C\uDF81 Bonus";
     },
     /* one bonus = a title chip + a credits chip (+ a note when one grant covers several orders). Text only, built with DOM calls. */
@@ -165,8 +166,8 @@
     bonusChipNodes: function (bonuses) {
       var out = [];
       (bonuses || []).forEach(function (b) {
-        if (b.type !== "SERVICE_SPECIFIC" || !(Number(b.credits) > 0)) return;
-        out.push(R.chip("bn", "🎁 +" + Number(b.credits) + " bonus credits"));
+        if ((b.type !== "SERVICE_SPECIFIC" && b.type !== "GOODWILL") || !(Number(b.credits) > 0)) return;
+        out.push(R.chip("bn", "🎁 +" + Number(b.credits) + (b.type === "GOODWILL" ? " goodwill credits" : " bonus credits")));
         if (Number(b.covers_orders) > 1) out.push(R.el("span", "bnote", "One bonus covering " + Number(b.covers_orders) + " orders"));
       });
       return out;
