@@ -1,5 +1,5 @@
 /* Bundle savings. Used by /bundles and by the savings boxes on /reports.
-   Load after digiful-dark.css and reports/assets/css/report.css. */
+   Load after digiful-dark.css and report.css. */
 .bx-top{margin:0 0 20px}
 .bx-top>.qt-body,.bx-panel{padding:2px 14px 10px}
 .bx-panel{border:1px solid var(--line);border-radius:10px;background:#000;margin-bottom:8px}

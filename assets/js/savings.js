@@ -1,5 +1,5 @@
 /* Bundle savings: one calculation and one set of builders for /bundles and /reports, so the figures cannot disagree.
-   Needs reports/assets/js/config.js and common.js first. All text goes in with textContent. Nothing is cached in the browser. */
+   Needs assets/js/config.js and common.js first. All text goes in with textContent. Nothing is cached in the browser. */
 (function () {
   "use strict";
   var R = window.Reports, el = R.el;

@@ -1,7 +1,7 @@
 /* Digiful "more information" buttons and overlay. Shared by every page on docs.digiful.io.
    Data: public.get_ext_info(client id, access key), read only. Items are videos, images, web links, framed pages or plain text,
    attached to a quarter, to a service within a quarter, or to a service for everyone.
-   Needs window.Reports (reports/assets/js/common.js) first: the allow-listed video embeds live there. */
+   Needs window.Reports (assets/js/common.js) first: the allow-listed video embeds live there. */
 (function () {
   'use strict';
   var R = window.Reports;

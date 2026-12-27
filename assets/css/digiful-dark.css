@@ -1,6 +1,6 @@
 /* Digiful shared theme (dark, high contrast) - used by /reports and /qof.
    Pages load this FIRST, then their own small stylesheet:
-     <link rel="stylesheet" href="../css/digiful-dark.css">
+     <link rel="stylesheet" href="../assets/css/digiful-dark.css">
      <link rel="stylesheet" href="assets/css/<page>.css">
    Contains only what every Digiful page needs: colour tokens, base typography, page frame, header, footer,
    banners/messages and the light print theme. Page-specific layout stays in the page's own CSS. */
