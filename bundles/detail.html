@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<title>Bundle savings in detail | Digiful</title>
+<link rel="stylesheet" href="../assets/css/digiful-dark.css?v=20261227a">
+<link rel="stylesheet" href="../assets/css/report.css?v=20261227a">
+<link rel="stylesheet" href="../assets/css/bundles.css?v=20261227a">
+</head>
+<body>
+
+<nav class="topnav" aria-label="Savings navigation">
+  <div class="topnav-in">
+    <a class="navlink" id="navBack" href="../reports/index.html">&#8249; Your reports</a>
+    <span class="spacer"></span>
+    <button class="dl-btn" type="button" id="pdfBtn" hidden>&#8595; <span class="long">Download </span>PDF</button>
+  </div>
+</nav>
+<div class="page">
+  <header class="header">
+    <div class="brand"><img class="logo" src="../images/logo/digiful-logo-d-white.png" alt="Digiful" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>Digiful</span></div>
+    <h1>Bundle savings in detail</h1>
+    <div class="subtitle" id="clientName"></div>
+  </header>
+  <main class="content">
+    <div id="state"><div class="loading">Loading your savings&hellip;</div></div>
+    <nav class="toc" aria-label="Contents" id="toc" hidden><h2>Contents</h2><ol id="tocList"></ol></nav>
+    <div id="body"></div>
+  </main>
+  <footer class="footer"><div>Digiful</div><div>Estimates based on vendor list prices</div></footer>
+</div>
+
+<script src="../assets/js/config.js?v=20261227a"></script>
+<script src="../assets/js/common.js?v=20261227a"></script>
+<script src="../assets/js/savings.js?v=20261227a"></script>
+<script>
+(function () {
+  var R = window.Reports, B = window.Bundles, el = R.el, $ = function (id) { return document.getElementById(id); };
+  R.returnBar();
+  var fromBundles = R.params.get("back") === "bundles";
+  var hashQ = (location.hash.match(/^#q-(\d+)(-|$)/) || [])[1];
+  $("navBack").href = R.link(fromBundles ? "index.html" : "../reports/index.html");
+  if (fromBundles) $("navBack").textContent = "\u2039 Savings summary";
+  function fail(err) {
+    var s = $("state"); s.textContent = ""; s.hidden = false;
+    s.appendChild(el("div", "msg", err && err.message === "incomplete-link" ? R.message(err)
+      : "We couldn't load your bundle savings just now. Please refresh, or contact us if it keeps happening."));
+  }
+
+  /* wide: column numbers hidden on phones, where the same figures sit under the name in the first column */
+  function table(heads, rows, wide) {
+    var wrap = el("div", "tbl-wrap"), t = el("table", "tbl"), thead = el("thead"), tr = el("tr"), tb = el("tbody");
+    function cls(i) { return i ? "bx-num" + (wide.indexOf(i) >= 0 ? " bx-wide" : "") : null; }
+    heads.forEach(function (h, i) { tr.appendChild(el("th", cls(i), h)); });
+    thead.appendChild(tr); t.appendChild(thead);
+    rows.forEach(function (cells) {
+      var r = el("tr");
+      cells.forEach(function (c, i) {
+        var td = el("td", cls(i));
+        if (c instanceof Node) td.appendChild(c); else td.textContent = c;
+        r.appendChild(td);
+      });
+      tb.appendChild(r);
+    });
+    t.appendChild(tb); wrap.appendChild(t); return wrap;
+  }
+  function toolName(title, url) {
+    var u = R.safeHttps(url);
+    if (!u) return document.createTextNode(title);
+    var a = el("a", null, title); a.href = u.href; a.target = "_blank"; a.rel = "noopener noreferrer"; return a;
+  }
+  function total(label, value, cls) {
+    var d = el("div", "ql" + (cls ? " " + cls : ""));
+    d.appendChild(el("span", "k", label)); d.appendChild(el("span", "v", value)); return d;
+  }
+
+  /* A tool gets a footnote marker only when it is non-core AND has a linked service.
+     Up to 3 such tools in a table: *, **, ***. More than 3: small numbers. The marker jumps to its footnote. */
+  function servicesOf(l) { return (l.service_names || []).join(" and "); }
+  function marker(n) {
+    var a = el("a", "bx-mark", n.mark);
+    a.href = "#" + n.id;
+    a.setAttribute("aria-label", "Footnote for " + n.title);
+    a.addEventListener("click", function (e) {   /* scroll only: the page address keeps its section anchor */
+      e.preventDefault();
+      var t = document.getElementById(n.id);
+      t.scrollIntoView({ block: "center" });
+      t.focus({ preventScroll: true });
+    });
+    return a;
+  }
+
+  /* core tools first, then non-core */
+  function toolRows(lines, idBase) {
+    var tools = B.unique(lines.map(function (l) { return l.title; })).map(function (title) {
+      var own = lines.filter(function (l) { return l.title === title; });
+      return { title: title, own: own, core: own[0].is_core !== false };
+    });
+    tools.sort(function (x, y) { return (x.core ? 0 : 1) - (y.core ? 0 : 1); });
+    var notes = [];
+    tools.forEach(function (t) {
+      var served = t.core ? [] : t.own.filter(servicesOf);
+      if (served.length) { t.note = { title: t.title, lines: served, id: idBase + "-fn" + (notes.length + 1) }; notes.push(t.note); }
+    });
+    notes.forEach(function (n, i) { n.mark = notes.length > 3 ? String(i + 1) : new Array(i + 2).join("*"); n.numbered = notes.length > 3; });
+    var rows = tools.map(function (t) {
+      var own = t.own, months = own.map(function (l) { return l.month; });
+      var prices = own.map(function (l) { return B.pence(l.value_gbp); });
+      var lo = Math.min.apply(null, prices), hi = Math.max.apply(null, prices);
+      var listed = own.every(function (l) { return l.at_list_price === true; });   /* label only: the figures are shown as normal */
+      var each = lo === hi ? B.money(lo) : B.money(lo) + "\u2013" + B.money(hi);
+      var cell = el("span"); cell.appendChild(toolName(t.title, own[0].url));
+      if (t.note) { var m = el(t.note.numbered ? "sup" : "span"); m.appendChild(marker(t.note)); cell.appendChild(m); }
+      cell.appendChild(el("span", "bx-used", " (" + B.monthList(months) + ")"));
+      if (listed) cell.appendChild(el("span", "bx-tag", "Included at list price"));
+      cell.appendChild(el("span", "bx-sub", own.length + (own.length === 1 ? " month" : " months") + " \u00D7 " + each));
+      return [cell, String(own.length), each, B.money(B.sum(own, "value_gbp"))];
+    });
+    return { rows: rows, notes: notes };
+  }
+
+  /* "*Tool used for Service in Jan 2026"; months are only those with that service */
+  function usageNote(n, quarter) {
+    var p = el("p", "bx-usage");
+    p.id = n.id; p.tabIndex = -1;
+    var m = el(n.numbered ? "sup" : "span", "bx-star", n.mark);
+    p.appendChild(m);
+    var parts = B.unique(n.lines.map(servicesOf)).map(function (name) {
+      var months = n.lines.filter(function (l) { return servicesOf(l) === name; }).map(function (l) { return l.month; });
+      return "for " + name + " in " + B.monthList(months, true);
+    });
+    p.appendChild(document.createTextNode(" " + n.title + " used " + parts.join("; ") + ". "));
+    if (quarter.from) {
+      var a = el("a", "bx-more", "More details \u203A");
+      a.href = R.link("../reports/index.html", { y: quarter.year }) + "#q-" + quarter.id;
+      p.appendChild(a);
+    }
+    return p;
+  }
+  function footnotes(b, g) {
+    var list = el("ul", "bx-foot");
+    var items = ["RRP (the vendor\u2019s list price) was correct at the time of compiling.",
+                 "RRP is worked out on a monthly price: annual prices are divided by 12, and one-off purchases count in the month used.",
+                 "Prices are shown in GBP. VAT is not calculated."];
+    if (g.lines.some(function (l) { return l.at_list_price === true; })) items.push("Included at list price: part of your bundle at its normal price, with no discount claimed.");
+    if (g.months.some(function (m) { return m.is_approximate; })) items.push("Some prices are estimates.");
+    if (B.sum(g.months, "counted_rrp_gbp") - B.sum(g.months, "charge_gbp") !== g.saving) items.push("A month where the bundle price was higher than the list value counts as \u00A30, not as a minus.");
+    items.forEach(function (t) { list.appendChild(el("li", null, t)); });
+    return list;
+  }
+
+  /* a collapsible level: <details> with a real heading inside its summary */
+  function level(cls, id, tag, title, side) {
+    var d = el("details", cls), s = el("summary"), body = el("div", "bx-body");
+    d.id = id;
+    s.appendChild(el(tag, null, title));
+    if (side) s.appendChild(el("span", "bx-val", side));
+    d.appendChild(s); d.appendChild(body);
+    return { box: d, body: body };
+  }
+
+  function planBox(M, set, quarter, b, g) {
+    var x = level("bx-plan", "q-" + quarter.id + "-set-" + set + "-b" + b.id, "h5", b.title);
+    x.box.setAttribute("data-anchors", "set-" + set + "-b" + b.id);
+    var meta = el("div", "bx-meta");
+    meta.appendChild(el("span", "stchip " + (b.current ? "st-done" : ""), b.current ? "Current" : "Ended"));
+    var when = b.to ? B.monthText(b.from) + " to " + B.monthText(b.to) : "From " + B.monthText(b.from);
+    meta.appendChild(document.createTextNode(" " + when + " \u00B7 Your price: " + (b.charge ? B.money(b.charge) + " a month" : "no charge")));
+    x.body.appendChild(meta);
+    var t = toolRows(g.lines, x.box.id);
+    x.body.appendChild(table(["Tool (months used)", "Months", "RRP a month", "RRP total"], t.rows, [1, 2]));
+    var value = B.sum(g.months, "counted_rrp_gbp"), paid = B.sum(g.months, "charge_gbp");
+    x.body.appendChild(total("Tools at list price (RRP)", B.money(value)));
+    x.body.appendChild(total("Your bundle price for " + g.months.length + (g.months.length === 1 ? " month" : " months"), paid ? "-" + B.money(paid) : B.money(0)));
+    x.body.appendChild(total("Estimated saving this quarter", B.money(g.saving), "total"));
+    t.notes.forEach(function (n) { x.body.appendChild(usageNote(n, quarter)); });
+    x.body.appendChild(footnotes(b, g));
+    return x.box;
+  }
+
+  function tocItem(id, num, title) {
+    var li = el("li"), a = el("a", null, title);
+    a.href = "#" + id; a.setAttribute("data-n", num);
+    a.addEventListener("click", function () { setTimeout(showAnchor, 0); });   /* also when the hash is unchanged */
+    li.appendChild(a); $("tocList").appendChild(li);
+  }
+
+  function section(id, num, title) {
+    var sec = el("div", "section"), hd = el("div", "section-header"), body = el("div", "section-body");
+    sec.id = id;
+    hd.appendChild(el("div", "section-num", num)); hd.appendChild(el("div", "section-title", title));
+    sec.appendChild(hd); sec.appendChild(body); $("body").appendChild(sec);
+    tocItem(id, num, title);
+    return body;
+  }
+
+  function setSection(M, s, num) {
+    var name = B.sets[s.set].name, d = el("details", "section bx-set"), hd = el("summary", "section-header"), body = el("div", "section-body");
+    d.id = "set-" + s.set;
+    hd.appendChild(el("div", "section-num", num)); hd.appendChild(el("h2", "section-title", name));
+    d.appendChild(hd); d.appendChild(body); $("body").appendChild(d);
+    tocItem(d.id, num, name);
+    if (!s.plans.length) {
+      body.appendChild(el("p", null, "Figures to follow. We\u2019re compiling these and will add them here."));
+      return;
+    }
+    B.yearTree(M, s.set).forEach(function (y) {
+      var year = level("bx-year", d.id + "-y" + y.year, "h3", y.year, "Total saving: " + B.money(y.saving));
+      y.quarters.forEach(function (q) {
+        var title = q.quarter.q + " - Total Saving: " + B.money(q.saving) + (q.open ? " so far" : "");
+        var qx = level("qt bx-q", d.id + "-q" + q.quarter.id, "h4", title);
+        qx.box.setAttribute("data-anchors", "q-" + q.quarter.id);
+        q.plans.forEach(function (p) { qx.body.appendChild(planBox(M, s.set, q.quarter, p.b, p.g)); });
+        year.body.appendChild(qx.box);
+      });
+      body.appendChild(year.box);
+    });
+  }
+
+  function build(M) {
+    var sets = B.setSummaries(M);
+    if (!sets.length) {
+      $("body").appendChild(el("div", "msg", "Your bundle savings will appear here after your first full month."));
+      return;
+    }
+    var num = 0;
+    sets.forEach(function (s) { setSection(M, s, String(++num)); });
+
+    var withData = M.bundles.filter(function (b) { return b.months.length; });
+    if (withData.length) {
+      var life = section("lifetime", String(++num), "Lifetime totals");
+      var rows = [], all = [];
+      withData.slice().sort(function (a, b) { return a.set - b.set || (a.from < b.from ? -1 : 1); }).forEach(function (b) {
+        all = all.concat(b.months);
+        var name = el("span", null, B.sets[b.set].name + ": " + b.title);
+        name.appendChild(el("div", "bx-meta", B.monthText(b.months[0].month) + " to " + B.monthText(b.months[b.months.length - 1].month) + " \u00B7 " + b.months.length + (b.months.length === 1 ? " month" : " months")));
+        var value = B.money(B.sum(b.months, "counted_rrp_gbp")), paid = B.money(B.sum(b.months, "charge_gbp"));
+        name.appendChild(el("span", "bx-sub", "List price " + value + ", bundle price " + paid));
+        rows.push([name, value, paid, B.money(b.saving)]);
+      });
+      if (rows.length > 1) {
+        var allValue = B.money(B.sum(all, "counted_rrp_gbp")), allPaid = B.money(B.sum(all, "charge_gbp")), allName = el("strong", null, "All bundles");
+        var cell = el("span"); cell.appendChild(allName); cell.appendChild(el("span", "bx-sub", "List price " + allValue + ", bundle price " + allPaid));
+        rows.push([cell, allValue, allPaid, el("strong", null, B.money(B.sum(all, "saving_gbp")))]);
+      }
+      var box = el("div", "bx-bundle");
+      box.appendChild(table(["Bundle", "At list price", "Bundle price", "Est. saving"], rows, [1, 2]));
+      box.appendChild(B.asOfNote(M));
+      box.appendChild(el("div", "bx-note", "List prices are the vendors' published prices converted to GBP. Some earlier months use estimated prices. VAT is not calculated."));
+      life.appendChild(box);
+    }
+    $("toc").hidden = false;
+    $("pdfBtn").hidden = false;
+  }
+
+  /* open a container and its newest branch: set > year > quarter, and every plan in that quarter */
+  function openDown(d) {
+    d.open = true;
+    if (d.classList.contains("bx-plan")) return;
+    var kids = Array.prototype.filter.call(d.lastElementChild.children, function (c) { return c.tagName === "DETAILS"; });
+    (d.classList.contains("bx-q") ? kids : kids.slice(0, 1)).forEach(openDown);
+  }
+  /* an anchor is an id, or an alias shared by several containers (a plan, or a quarter): open every match and its parents */
+  function showAnchor() {
+    var h = location.hash.slice(1);
+    if (!/^[A-Za-z0-9-]+$/.test(h)) return false;
+    var one = document.getElementById(h);
+    var hits = one ? [one] : Array.prototype.slice.call(document.querySelectorAll('[data-anchors~="' + h + '"]'));
+    if (!hits.length) return false;
+    hits.forEach(function (t) {
+      for (var p = t.parentNode; p && p.tagName !== "MAIN"; p = p.parentNode) if (p.tagName === "DETAILS") p.open = true;
+      if (t.tagName === "DETAILS") openDown(t);
+    });
+    hits[0].scrollIntoView({ block: "start" });
+    return true;
+  }
+  window.addEventListener("hashchange", showAnchor);
+
+  var wasClosed = [];
+  window.addEventListener("beforeprint", function () {
+    wasClosed = Array.prototype.filter.call(document.querySelectorAll("#body details"), function (d) { return !d.open; });
+    wasClosed.forEach(function (d) { d.open = true; });
+  });
+  window.addEventListener("afterprint", function () { wasClosed.forEach(function (d) { d.open = false; }); });
+  $("pdfBtn").addEventListener("click", function () { R.track("pdf_download", null, { page: "bundle_detail" }); window.print(); });
+
+  B.load().then(function (M) {
+    $("state").hidden = true;
+    $("clientName").textContent = M.clientName;
+    document.title = "Bundle savings | " + M.clientName + " | Digiful";   /* also the PDF file name */
+    var q = M.quarters.filter(function (x) { return x.id === hashQ; })[0];
+    if (q && !fromBundles) $("navBack").href = R.link("../reports/index.html", { y: q.from.slice(0, 4) }) + "#q-" + q.id;
+    build(M);
+    if (!showAnchor()) {   /* no link target: open the newest quarter of the first set that has figures */
+      var first = document.querySelector("details.bx-set .bx-year");
+      if (first) openDown(first.closest("details.bx-set"));
+    }
+    R.track("page_view", null, { page: "bundle_detail" });
+  }).catch(fail);
+})();
+</script>
+</body>
+</html>

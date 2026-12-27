@@ -1,0 +1,87 @@
+/* Bundle savings. Used by /bundles and by the savings boxes on /reports.
+   Load after digiful-dark.css and report.css. */
+.bx-top{margin:0 0 20px}
+.bx-top>.qt-body,.bx-panel{padding:2px 14px 10px}
+.bx-panel{border:1px solid var(--line);border-radius:10px;background:#000;margin-bottom:8px}
+.bx-row{display:flex;justify-content:space-between;align-items:center;gap:6px 16px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line-soft);font-size:13.5px}
+.bx-row:first-child{border-top:none}
+.bx-name{flex:1 1 240px;min-width:0;color:var(--text)}
+.bx-name small{display:block;font-size:12px;color:var(--muted)}
+.bx-val{color:var(--green-ink);font-weight:700;font-size:15px}
+.bx-val small{color:var(--muted);font-weight:400;font-size:12px}
+.bx-more{font-size:12.5px;font-weight:700;white-space:nowrap;text-decoration:none;padding:6px 0}
+.bx-more:hover{text-decoration:underline}
+.bx-note{font-size:12px;color:var(--muted);padding:8px 0 2px}
+
+/* quarter headline box */
+.bx-quarter{margin:0 14px 12px;border:1px solid var(--green-ink);border-radius:10px;background:var(--green-bg);padding:4px 14px 8px}
+.bx-quarter h3{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--green-ink);padding-top:8px}
+.bx-quarter .bx-row{border-top-color:#1f5a30}
+.bx-quarter .bx-row:first-of-type{border-top:none}
+
+/* set toggles (top of the reports page and the savings page): arrow points right when closed, down when open */
+.bx-panel-title{font-size:15px;color:var(--ink);padding:10px 0 6px}
+.bx-set-sum{border-top:1px solid var(--line-soft)}
+.bx-set-sum>summary,.bx-year>summary,.bx-q>summary,.bx-plan>summary,.bx-set>summary{list-style:none;cursor:pointer}
+.bx-set-sum>summary::-webkit-details-marker,.bx-year>summary::-webkit-details-marker,.bx-q>summary::-webkit-details-marker,.bx-plan>summary::-webkit-details-marker,.bx-set>summary::-webkit-details-marker{display:none}
+.bx-set-sum>summary{display:flex;gap:8px;align-items:baseline;padding:11px 0;min-height:44px;font-size:13.5px;font-weight:700;color:var(--ink)}
+.bx-set-sum>summary::before,.bx-year>summary::before,.bx-plan>summary::before,.bx-set>summary::before{content:'\25B8';color:var(--blue-bright);font-size:14px;width:14px;flex-shrink:0}
+.bx-set-sum[open]>summary::before,.bx-year[open]>summary::before,.bx-plan[open]>summary::before,.bx-set[open]>summary::before{content:'\25BE'}
+.bx-set-body{padding:0 0 8px 22px}
+.bx-set-body>.bx-row:first-child{border-top:none}
+
+/* detail page: set (h2) > year (h3) > quarter (h4) > plan (h5) */
+.bx-set>.section-header h2{font-size:16px}
+.bx-set:not([open])>.section-header{border-bottom:none}
+.bx-year{border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+.bx-year>summary,.bx-plan>summary{display:flex;gap:10px;align-items:center;padding:11px 14px;min-height:44px}
+.bx-year h3{font-size:16px;color:var(--ink)}
+.bx-year>summary .bx-val{margin-left:auto;font-size:13.5px}
+.bx-year>.bx-body{padding:0 12px 4px}
+.bx-q{margin-bottom:8px}
+.bx-q h4{font-size:13.5px;color:var(--ink)}
+.bx-q>.bx-body{padding:0 12px 4px}
+.bx-plan{border-top:1px solid var(--line-soft)}
+.bx-plan h5{font-size:13.5px;color:var(--blue-bright)}
+.bx-plan>summary{padding-left:0;padding-right:0}
+.bx-meta{font-size:12.5px;color:var(--muted);margin:2px 0 8px}
+.bx-num{text-align:right;white-space:nowrap}
+.bx-sub{display:none;font-size:11.5px;color:var(--muted)}
+.bx-used{color:var(--muted);white-space:nowrap}
+.bx-tag{display:inline-block;margin-left:6px;padding:1px 7px;border:1px solid var(--green-ink);border-radius:10px;color:var(--green-ink);font-size:11px;font-weight:600}
+.bx-star{color:var(--green-ink);font-weight:700}
+.bx-mark{color:var(--green-ink);font-weight:700;text-decoration:none;display:inline-block;padding:8px 6px;margin:-8px -3px}
+.bx-mark:hover,.bx-mark:focus-visible{text-decoration:underline}
+sup .bx-mark{font-size:12px}
+sup{line-height:0}
+.section-body p.bx-usage{scroll-margin:80px}
+.section-body p.bx-usage:focus{outline:2px solid var(--green-ink);outline-offset:3px;border-radius:4px}
+.section-body p.bx-usage{font-size:12.5px;margin:8px 0 0;overflow-wrap:anywhere}
+.bx-foot{font-size:12px;color:var(--muted);margin:10px 0 12px;padding-left:18px}
+table.tbl th.bx-num{text-align:right}
+.section[id],.bx-year,.bx-q,.bx-plan{scroll-margin-top:66px}
+.has-returnbar .section[id],.has-returnbar .bx-year,.has-returnbar .bx-q,.has-returnbar .bx-plan{scroll-margin-top:114px}
+
+@media(max-width:640px){
+  .bx-quarter{margin:0 10px 12px}
+  .bx-name{flex-basis:100%}
+  .bx-more{margin-left:auto}
+  .bx-usage .bx-more{margin-left:0}
+  .bx-set-body{padding-left:12px}
+  .section-body .bx-year>.bx-body{padding:0 6px 4px}
+  .section-body .bx-q>.bx-body{padding:0 8px 4px}
+  .bx-year table.tbl,.bx-bundle table.tbl{font-size:12.5px}
+  .bx-year table.tbl th,.bx-year table.tbl td,.bx-bundle table.tbl th,.bx-bundle table.tbl td{padding:8px 6px}
+  .bx-year table.tbl .bx-wide,.bx-bundle table.tbl .bx-wide{display:none}
+  .bx-year .bx-sub,.bx-bundle .bx-sub{display:block}
+  .bx-used{white-space:normal}
+}
+@media print{
+  .bx-panel,.bx-quarter{background:#fff}
+  .bx-more{display:none}
+  .section{page-break-inside:auto;break-inside:auto}   /* a long set may run over pages; each plan table stays whole */
+  .section-header{break-after:avoid}
+  .bx-year>summary,.bx-q>summary,.bx-plan>summary{break-after:avoid}
+  .bx-year,.bx-q{page-break-inside:auto;break-inside:auto}
+  .bx-plan,.bx-row{page-break-inside:avoid}
+}

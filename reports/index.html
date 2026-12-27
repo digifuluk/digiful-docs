@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
 <title>Your Reports | Digiful</title>
-<link rel="stylesheet" href="../css/digiful-dark.css?v=20261126a">
-<link rel="stylesheet" href="assets/css/report.css?v=20261201b">
-<link rel="stylesheet" href="../assets/css/ext-info.css?v=20261130b">
+<link rel="stylesheet" href="../assets/css/digiful-dark.css?v=20261227a">
+<link rel="stylesheet" href="../assets/css/report.css?v=20261227a">
+<link rel="stylesheet" href="../assets/css/bundles.css?v=20261227a">
+<link rel="stylesheet" href="../assets/css/ext-info.css?v=20261227a">
 </head>
 <body>
 <div class="dummy" id="demoBanner" hidden>DEMO MODE: sample data. Remove <code>?demo=1</code> from the address to use live data.</div>
@@ -23,6 +24,7 @@
   </header>
 
   <main class="content">
+    <div id="bundleTop"></div>
     <div class="filters" role="group" aria-label="Filter reports">
       <div class="field"><label for="yearSel">Year</label><select id="yearSel" disabled></select></div>
       <div class="field"><label for="qSel">Quarter</label>
@@ -37,17 +39,18 @@
   <footer class="footer"><div>Digiful</div><div>Reports are private to your organisation</div></footer>
 </div>
 
-<script src="assets/js/config.js"></script>
-<script src="assets/js/demo-data.js"></script>
-<script src="assets/js/common.js?v=20261201a"></script>
-<script src="../assets/js/ext-info.js?v=20261130c"></script>
+<script src="../assets/js/config.js?v=20261227a"></script>
+<script src="../assets/js/demo-data.js?v=20261227a"></script>
+<script src="../assets/js/common.js?v=20261227a"></script>
+<script src="../assets/js/ext-info.js?v=20261227a"></script>
+<script src="../assets/js/savings.js?v=20261227a"></script>
 <script>
 (function () {
   var R = window.Reports, el = R.el;
   if (R.isDemo) document.getElementById("demoBanner").hidden = false;
   R.returnBar();
   var list = document.getElementById("list"), yearSel = document.getElementById("yearSel"), qSel = document.getElementById("qSel");
-  var rows = [], qsum = {}, extras = null;
+  var rows = [], qsum = {}, extras = null, savings = null;
 
   /* optional "more information" buttons on quarter headings (videos, mockups, notes); the page works without them */
   function decorate(d) {
@@ -60,6 +63,20 @@
       extras = s; Array.prototype.forEach.call(list.querySelectorAll("details.qgroup"), decorate);
     });
   }
+
+  /* bundle savings: a closed dropdown at the top and a headline box in each quarter; the page works without them */
+  function addSavings(d) {
+    var box = savings && window.Bundles.quarterBox(savings, d.id.slice(2));
+    if (box && !d.querySelector(".bx-quarter")) d.insertBefore(box, d.querySelector(".qbody"));
+  }
+  if (window.Bundles && !R.isDemo) window.Bundles.load().then(function (M) {
+    savings = M;
+    var top = window.Bundles.topToggle(M);
+    if (top) document.getElementById("bundleTop").appendChild(top);
+    Array.prototype.forEach.call(list.querySelectorAll("details.qgroup"), addSavings);
+    var t = /^#q-\d+$/.test(location.hash) && document.getElementById(location.hash.slice(1));
+    if (t) t.scrollIntoView({ block: "start" });   /* the boxes above may have moved the quarter a link pointed at */
+  }).catch(function () {});
 
   function fail(err) {
     list.textContent = "";
@@ -239,6 +256,7 @@
       if (ea) body.appendChild(ea);
       d.appendChild(body);
       if (qsum[g.Q.key]) d.appendChild(quarterBoxes(qsum[g.Q.key]));
+      addSavings(d);
       list.appendChild(d);
       decorate(d);
     });

@@ -18,7 +18,7 @@ var params       = new URLSearchParams(location.search);
 var DATA_SOURCE  = params.get('src') === 'local' ? 'local' : 'supabase';
 var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var BONUS_LABEL = { SIGNUP:'Sign-up bonus', UPGRADE:'Upgrade bonus', EARLY_ADOPTER:'Early adopter bonus', SERVICE_SPECIFIC:'Service-specific bonus' };
-var R = window.Reports;   // shared helpers from /reports/assets/js/common.js (chips, dates, order status)
+var R = window.Reports;   // shared helpers from /assets/js/common.js (chips, dates, order status)
 
 /* ══════════ DEMO FIXTURE (fictional client; same shape as the live payload, for ?src=local and tests) ══════════ */
 function svc(id,name,desc,credits,gbp,req,dep){ return {service_id:id, name:name, description:desc, credits:credits, price_gbp:gbp, requires_service_id:req||null, dependency_type:dep||null, dependency_renewal_days:null}; }
