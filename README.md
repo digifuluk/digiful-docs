@@ -16,6 +16,10 @@ reports/                  Client work reports
   index.html              Report list, grouped by quarter
   report.html             One report or quarter summary
   assets/css, assets/js   config.js, common.js (shared helpers), demo-data.js, md-render.js
+bundles/                  Client bundle savings (estimated)
+  index.html              Summary: lifetime totals per plan, then one line per quarter
+  detail.html             Plan type > year > quarter > plan tool tables, lifetime totals
+  assets/css, assets/js   bundles.css, savings.js (shared with reports/index.html)
 qof/                      Quarter order form (quarter strategies)
   index.html
   assets/css, assets/js   config.js, qof.js
@@ -46,6 +50,8 @@ Add `&debug=1` to the quarter form to see the structured data behind an order su
 
 ## Making changes
 
+- `bundles/` and `reports/index.html` share `bundles/assets/`, `reports/assets/js/common.js` and `config.js`, so upload them together when those change. Data comes from `get_bundle_savings` (reports access key).
+- Clients see "Web & Marketing Monthly Plan" (set 1) and "Retainer Bundle" (set 2). Names and the "figures to follow" list are at the top of `bundles/assets/js/savings.js`.
 - When a CSS or JS file changes, update the `?v=` value wherever it is linked, so browsers fetch the new copy.
 - `qof/` and `reports/` use `css/digiful-dark.css`, `reports/assets/js/common.js` and `assets/`, so upload them together when they change.
 - To use the "more information" buttons on another page, load `common.js`, then `assets/js/ext-info.js` and `assets/css/ext-info.css`.

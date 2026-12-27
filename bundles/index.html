@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'">
+<title>Your bundle savings | Digiful</title>
+<link rel="stylesheet" href="../css/digiful-dark.css?v=20261126a">
+<link rel="stylesheet" href="../reports/assets/css/report.css?v=20261201b">
+<link rel="stylesheet" href="assets/css/bundles.css?v=20261225a">
+</head>
+<body>
+
+<nav class="topnav" aria-label="Savings navigation">
+  <div class="topnav-in">
+    <a class="navlink" id="navBack" href="../reports/index.html">&#8249; Your reports</a>
+  </div>
+</nav>
+<div class="page">
+  <header class="header">
+    <div class="brand"><img class="logo" src="../images/logo/digiful-logo-d-white.png" alt="Digiful" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>Digiful</span></div>
+    <h1>Your savings</h1>
+    <div class="subtitle" id="clientName"></div>
+  </header>
+  <main class="content">
+    <div id="state"><div class="loading">Loading your savings&hellip;</div></div>
+    <div id="overview"></div>
+    <div id="quarters"></div>
+  </main>
+  <footer class="footer"><div>Digiful</div><div>Estimates based on vendor list prices</div></footer>
+</div>
+
+<script src="../reports/assets/js/config.js"></script>
+<script src="../reports/assets/js/common.js?v=20261201a"></script>
+<script src="assets/js/savings.js?v=20261224a"></script>
+<script>
+(function () {
+  var R = window.Reports, B = window.Bundles, el = R.el, $ = function (id) { return document.getElementById(id); };
+  R.returnBar();
+  $("navBack").href = R.link("../reports/index.html");
+  function fail(err) {
+    var s = $("state"); s.textContent = ""; s.hidden = false;
+    s.appendChild(el("div", "msg", err && err.message === "incomplete-link" ? R.message(err)
+      : "We couldn't load your bundle savings just now. Please refresh, or contact us if it keeps happening."));
+  }
+
+  B.load().then(function (M) {
+    $("state").hidden = true;
+    $("clientName").textContent = M.clientName;
+    document.title = "Your bundle savings | " + M.clientName + " | Digiful";
+    var extra = { back: "bundles" };
+    var parts = B.setToggles(M, extra);
+    var quarters = M.quarters.slice().reverse().map(function (q) { return { q: q, rows: B.quarterRows(M, q.id, extra) }; })
+                    .filter(function (x) { return x.rows.length; });
+    if (!parts.length && !quarters.length) {
+      $("overview").appendChild(el("div", "msg", "Your bundle savings will appear here after your first full month."));
+      return;
+    }
+    if (parts.length) {
+      var panel = el("div", "bx-panel");
+      panel.appendChild(el("h2", "bx-panel-title", "\uD83D\uDCB7 Your savings so far"));
+      parts.forEach(function (p) { panel.appendChild(p); });
+      $("overview").appendChild(panel);
+    }
+    quarters.forEach(function (x, i) {
+      var d = el("details", "qgroup"), s = el("summary"), body = el("div", "qbody");
+      d.open = i === 0;
+      s.appendChild(el("h2", null, x.q.label)); s.appendChild(el("span", "range", x.q.range));
+      x.rows.forEach(function (r) { body.appendChild(r); });
+      d.appendChild(s); d.appendChild(body); $("quarters").appendChild(d);
+    });
+    R.track("page_view", null, { page: "bundles" });
+  }).catch(fail);
+})();
+</script>
+</body>
+</html>
